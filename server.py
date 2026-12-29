@@ -1,14 +1,15 @@
 import json,subprocess,os,threading,urllib.request,webbrowser,sys,time
 from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
 from pathlib import Path
-root=Path(__file__).resolve().parent
+from paths import root,data,frozen
 os.chdir(root)
 (root/'empty').mkdir(exist_ok=True)
-host='127.0.0.1:18906'
+port=18907 if frozen else 18906
+host=f'127.0.0.1:{port}'
 url='http://'+host
 models=['deepseek-r1:14b','qwen2.5:7b-instruct','qwen2.5:3b-instruct','muse-ember-1.1-free','flint-v1.1-free','hy4-flash-free','iceman-free','nemotron-3.5-super-vl-free','mimo-v2.6-flash-free','big-pickle']
 lock=threading.Lock()
-db=Path('rooms.json')
+db=data/'rooms.json'
 import accounts,providers,studio,webbridge,member_tasks
 models.extend(['我','GPT','Gemini'])
 catalog={i:v for i,v in enumerate(json.loads(Path('catalog.json').read_bytes()),13)}
@@ -137,14 +138,36 @@ class Handler(BaseHTTPRequestHandler):
                     self.wfile.write((json.dumps(row)+'\n').encode())
                     self.wfile.flush()
                 except OSError:break
-if __name__=='__main__':
-    ThreadingHTTPServer.allow_reuse_address=False
-    try:s=ThreadingHTTPServer(('127.0.0.1',18906),Handler)
-    except OSError:
-        sys.exit('启动失败，请检查本机 18906 端口是否已占用。')
-    if '--app' in sys.argv:
-        edge=Path(os.environ['ProgramFiles(x86)'])/'Microsoft/Edge/Application/msedge.exe'
+def open_window():
+    edge=Path(os.environ['ProgramFiles(x86)'])/'Microsoft/Edge/Application/msedge.exe'
+    if edge.is_file():
         subprocess.Popen([edge,'--app='+url,'--window-size=1220,820'])
-    if s:s.serve_forever()
+    else:
+        webbrowser.open(url)
 
-
+if __name__=='__main__':
+    if frozen:
+        import ctypes
+        kernel=ctypes.WinDLL('kernel32',use_last_error=True)
+        kernel.CreateEventW.restype=ctypes.c_void_p
+        event=ctypes.c_void_p(kernel.CreateEventW(None,True,False,r'Local\HexianServer18907'))
+        existing=ctypes.get_last_error()==183
+        if not event:raise ctypes.WinError()
+        if '--stop' in sys.argv:
+            kernel.SetEvent(event)
+            sys.exit()
+        if existing:
+            if '--server-only' not in sys.argv:open_window()
+            sys.exit()
+    ThreadingHTTPServer.allow_reuse_address=False
+    try:s=ThreadingHTTPServer(('127.0.0.1',port),Handler)
+    except OSError:
+        if frozen:ctypes.windll.user32.MessageBoxW(None,f'端口 {port} 被占用，请关闭冲突程序后重试。','合弦',16)
+        sys.exit(f'Cannot open {host}')
+    if frozen:
+        def stop_listener():
+            if kernel.WaitForSingleObject(event,-1)==0:s.shutdown()
+        threading.Thread(target=stop_listener,daemon=True).start()
+    if '--app' in sys.argv or (frozen and '--server-only' not in sys.argv):
+        open_window()
+    with s:s.serve_forever()

@@ -1,7 +1,8 @@
 import os,threading,subprocess as sp,json
 from pathlib import Path
 from studio import save,root
-store=root/'web-accounts.json'
+from paths import data
+store=data/'web-accounts.json'
 import shutil
 node=shutil.which('node.exe') or Path(os.environ['ProgramFiles'])/'nodejs/node.exe'
 locks=[threading.Lock() for _ in range(6)]
@@ -23,7 +24,7 @@ def manage(d):
             active[idx]=sp.Popen([*args(idx),'login'],cwd=root,creationflags=sp.CREATE_NO_WINDOW,stdout=sp.DEVNULL,stderr=sp.DEVNULL)
             return {'ok':True}
         if d.get('op')=='enable':
-            if not (Path(os.environ['LOCALAPPDATA'])/'STC094/WebProfiles'/str(idx)/'Default').is_dir():return {'error':'请先打开独立窗口登录'}
+            if not (Path(os.environ['LOCALAPPDATA'])/'Hexian/WebProfiles'/str(idx)/'Default').is_dir():return {'error':'请先打开独立窗口登录'}
             if idx not in ids:ids.append(idx)
         elif idx in ids:ids.remove(idx)
         save(store,ids)

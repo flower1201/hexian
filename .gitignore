@@ -23,3 +23,9 @@ __pycache__/
 *.dll
 *.zip
 /index.html
+/.venv/
+/build/
+/dist/
+/release/
+/tools-local/
+*.spec

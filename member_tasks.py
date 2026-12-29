@@ -1,3 +1,4 @@
+import paths
 """One model per run. Model proposes JSON, local broker enforces permissions."""
 from pathlib import Path
 import difflib,json,os,secrets,subprocess as sp,tempfile,threading,time,re,shutil
@@ -49,7 +50,7 @@ class Run:
             if x.is_symlink() or x.is_junction():raise ValueError('不跟随链接或联接点')
         dest=dest.resolve()
         if self.mode!='danger-full-access' and not dest.is_relative_to(self.path):raise ValueError('路径在工作区之外')
-        if sensitive(dest.relative_to(self.path) if dest.is_relative_to(self.path) else dest) or sensitive(Path(dest.name)) or any(part.lower() in ('.ssh','.aws','.codex','webprofiles','.git') for part in dest.parts) or dest.is_relative_to(Path(__file__).resolve().parent):raise ValueError('不可通过文件工具访问敏感目录或群聊程序目录')
+        if sensitive(dest.relative_to(self.path) if dest.is_relative_to(self.path) else dest) or sensitive(Path(dest.name)) or any(part.lower() in ('.ssh','.aws','.codex','webprofiles','.git') for part in dest.parts) or dest.is_relative_to(paths.root) or dest.is_relative_to(paths.data):raise ValueError('不可通过文件工具访问敏感目录或群聊程序目录')
         return dest
     def command(self,d):
         if self.mode!='danger-full-access':raise ValueError('此权限不允许执行系统命令')
@@ -115,7 +116,7 @@ class Run:
         self.check()
         if self.safe(str(p))!=p or (p.read_bytes() if p.exists() else None)!=old:raise Halt('文件已被外部修改，未覆盖。')
         if old is not None:
-            bak=Path(os.environ['LOCALAPPDATA'])/'STC094/backups'/self.id/secrets.token_hex(4)/p.name
+            bak=Path(os.environ['LOCALAPPDATA'])/'Hexian/backups'/self.id/secrets.token_hex(4)/p.name
             bak.parent.mkdir(parents=True,exist_ok=True);bak.write_bytes(old);self.log.append('原件备份 '+str(bak))
         with tempfile.NamedTemporaryFile(dir=p.parent,delete=False) as tmp:
             tmp.write(data);temp=Path(tmp.name)

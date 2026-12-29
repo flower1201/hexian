@@ -1,6 +1,7 @@
 import ctypes as c,json,base64,threading,urllib.request as req,urllib.parse as parse
 from pathlib import Path
-DB=Path('providers.json')
+from paths import data
+DB=data/'providers.json'
 lock=threading.Lock()
 class Blob(c.Structure):
     _fields_=[('size',c.c_uint32),('data',c.c_void_p)]
@@ -56,7 +57,7 @@ def handle(d):
             u=parse.urlsplit(url)
             local=u.hostname in ('127.0.0.1','localhost','::1')
             if not u.hostname or u.username!=None or u.query or u.fragment or '\\' in url or (u.scheme!='https' and not(local and u.scheme=='http')):raise ValueError('请输入 HTTPS 地址，本机地址可用 HTTP')
-            if local and u.port==18906:raise ValueError('不能连接群聊自身')
+            if local and u.port in (18906,18907):raise ValueError('不能连接群聊自身')
             key=d.get('key','').strip()
             secret=crypt(key,True) if key else ''
             if old and not key and not d.get('clear') and old['secret']:

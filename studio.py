@@ -1,9 +1,9 @@
 from pathlib import Path
 import os,time,secrets,hashlib,hmac,json,threading,subprocess as sp
 import accounts
-root=Path(__file__).resolve().parent
-auth=root/'owner.json'
-bindings=root/'roles.json'
+from paths import root,data
+auth=data/'owner.json'
+bindings=data/'roles.json'
 mutex=threading.RLock()
 sessions={}
 attempts=[]

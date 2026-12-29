@@ -33,7 +33,7 @@ async function main(){
  let n=Number(process.argv[2]),login=process.argv[3]==='login'
  const [url,selector]=services[n]
  let msg=login?'':fs.readFileSync(0,'utf8')
- const dir=path.join(process.env.LOCALAPPDATA,'STC094','WebProfiles',String(n))
+ const dir=path.join(process.env.LOCALAPPDATA,'Hexian','WebProfiles',String(n))
  const context=await chromium.launchPersistentContext(dir,{channel:'msedge',headless:false,viewport:null})
  try{
  let p=context.pages()[0]||await context.newPage()
