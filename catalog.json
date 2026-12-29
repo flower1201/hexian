@@ -1,0 +1,1262 @@
+[
+ {
+  "provider": 12,
+  "model": "gemini-4-neon-high",
+  "family": "Neon",
+  "level": "High",
+  "mode": "Chat",
+  "label": "Neon · High · Chat",
+  "tag": "Neon-High-Chat"
+ },
+ {
+  "provider": 12,
+  "model": "gemini-4-neon-high",
+  "family": "Neon",
+  "level": "High",
+  "mode": "Task",
+  "label": "Neon · High · Task",
+  "tag": "Neon-High-Task"
+ },
+ {
+  "provider": 12,
+  "model": "gemini-4-neon-xhigh",
+  "family": "Neon",
+  "level": "XHigh",
+  "mode": "Chat",
+  "label": "Neon · XHigh · Chat",
+  "tag": "Neon-XHigh-Chat"
+ },
+ {
+  "provider": 12,
+  "model": "gemini-4-neon-xhigh",
+  "family": "Neon",
+  "level": "XHigh",
+  "mode": "Task",
+  "label": "Neon · XHigh · Task",
+  "tag": "Neon-XHigh-Task"
+ },
+ {
+  "provider": 12,
+  "model": "gemini-4-neon-medium",
+  "family": "Neon",
+  "level": "Medium",
+  "mode": "Chat",
+  "label": "Neon · Medium · Chat",
+  "tag": "Neon-Medium-Chat"
+ },
+ {
+  "provider": 12,
+  "model": "gemini-4-neon-medium",
+  "family": "Neon",
+  "level": "Medium",
+  "mode": "Task",
+  "label": "Neon · Medium · Task",
+  "tag": "Neon-Medium-Task"
+ },
+ {
+  "provider": 12,
+  "model": "gemini-4-neon-low",
+  "family": "Neon",
+  "level": "Low",
+  "mode": "Chat",
+  "label": "Neon · Low · Chat",
+  "tag": "Neon-Low-Chat"
+ },
+ {
+  "provider": 12,
+  "model": "gemini-4-neon-low",
+  "family": "Neon",
+  "level": "Low",
+  "mode": "Task",
+  "label": "Neon · Low · Task",
+  "tag": "Neon-Low-Task"
+ },
+ {
+  "provider": 12,
+  "model": "gemini-4-carbon-medium",
+  "family": "Carbon",
+  "level": "Medium",
+  "mode": "Chat",
+  "label": "Carbon · Medium · Chat",
+  "tag": "Carbon-Medium-Chat"
+ },
+ {
+  "provider": 12,
+  "model": "gemini-4-carbon-medium",
+  "family": "Carbon",
+  "level": "Medium",
+  "mode": "Task",
+  "label": "Carbon · Medium · Task",
+  "tag": "Carbon-Medium-Task"
+ },
+ {
+  "provider": 12,
+  "model": "gemini-4-carbon-high",
+  "family": "Carbon",
+  "level": "High",
+  "mode": "Chat",
+  "label": "Carbon · High · Chat",
+  "tag": "Carbon-High-Chat"
+ },
+ {
+  "provider": 12,
+  "model": "gemini-4-carbon-high",
+  "family": "Carbon",
+  "level": "High",
+  "mode": "Task",
+  "label": "Carbon · High · Task",
+  "tag": "Carbon-High-Task"
+ },
+ {
+  "provider": 12,
+  "model": "gemini-4-carbon-low",
+  "family": "Carbon",
+  "level": "Low",
+  "mode": "Chat",
+  "label": "Carbon · Low · Chat",
+  "tag": "Carbon-Low-Chat"
+ },
+ {
+  "provider": 12,
+  "model": "gemini-4-carbon-low",
+  "family": "Carbon",
+  "level": "Low",
+  "mode": "Task",
+  "label": "Carbon · Low · Task",
+  "tag": "Carbon-Low-Task"
+ },
+ {
+  "provider": 12,
+  "model": "gemini-helium-high",
+  "family": "Helium",
+  "level": "High",
+  "mode": "Chat",
+  "label": "Helium · High · Chat",
+  "tag": "Helium-High-Chat"
+ },
+ {
+  "provider": 12,
+  "model": "gemini-helium-high",
+  "family": "Helium",
+  "level": "High",
+  "mode": "Task",
+  "label": "Helium · High · Task",
+  "tag": "Helium-High-Task"
+ },
+ {
+  "provider": 12,
+  "model": "gemini-helium-xhigh",
+  "family": "Helium",
+  "level": "XHigh",
+  "mode": "Chat",
+  "label": "Helium · XHigh · Chat",
+  "tag": "Helium-XHigh-Chat"
+ },
+ {
+  "provider": 12,
+  "model": "gemini-helium-xhigh",
+  "family": "Helium",
+  "level": "XHigh",
+  "mode": "Task",
+  "label": "Helium · XHigh · Task",
+  "tag": "Helium-XHigh-Task"
+ },
+ {
+  "provider": 12,
+  "model": "gemini-helium-medium",
+  "family": "Helium",
+  "level": "Medium",
+  "mode": "Chat",
+  "label": "Helium · Medium · Chat",
+  "tag": "Helium-Medium-Chat"
+ },
+ {
+  "provider": 12,
+  "model": "gemini-helium-medium",
+  "family": "Helium",
+  "level": "Medium",
+  "mode": "Task",
+  "label": "Helium · Medium · Task",
+  "tag": "Helium-Medium-Task"
+ },
+ {
+  "provider": 12,
+  "model": "gemini-helium-low",
+  "family": "Helium",
+  "level": "Low",
+  "mode": "Chat",
+  "label": "Helium · Low · Chat",
+  "tag": "Helium-Low-Chat"
+ },
+ {
+  "provider": 12,
+  "model": "gemini-helium-low",
+  "family": "Helium",
+  "level": "Low",
+  "mode": "Task",
+  "label": "Helium · Low · Task",
+  "tag": "Helium-Low-Task"
+ },
+ {
+  "provider": 12,
+  "model": "gemini-4-hydrogen-high",
+  "family": "Hydrogen",
+  "level": "High",
+  "mode": "Chat",
+  "label": "Hydrogen · High · Chat",
+  "tag": "Hydrogen-High-Chat"
+ },
+ {
+  "provider": 12,
+  "model": "gemini-4-hydrogen-high",
+  "family": "Hydrogen",
+  "level": "High",
+  "mode": "Task",
+  "label": "Hydrogen · High · Task",
+  "tag": "Hydrogen-High-Task"
+ },
+ {
+  "provider": 12,
+  "model": "gemini-4-hydrogen-xhigh",
+  "family": "Hydrogen",
+  "level": "XHigh",
+  "mode": "Chat",
+  "label": "Hydrogen · XHigh · Chat",
+  "tag": "Hydrogen-XHigh-Chat"
+ },
+ {
+  "provider": 12,
+  "model": "gemini-4-hydrogen-xhigh",
+  "family": "Hydrogen",
+  "level": "XHigh",
+  "mode": "Task",
+  "label": "Hydrogen · XHigh · Task",
+  "tag": "Hydrogen-XHigh-Task"
+ },
+ {
+  "provider": 12,
+  "model": "gemini-4-hydrogen-medium",
+  "family": "Hydrogen",
+  "level": "Medium",
+  "mode": "Chat",
+  "label": "Hydrogen · Medium · Chat",
+  "tag": "Hydrogen-Medium-Chat"
+ },
+ {
+  "provider": 12,
+  "model": "gemini-4-hydrogen-medium",
+  "family": "Hydrogen",
+  "level": "Medium",
+  "mode": "Task",
+  "label": "Hydrogen · Medium · Task",
+  "tag": "Hydrogen-Medium-Task"
+ },
+ {
+  "provider": 12,
+  "model": "gemini-4-hydrogen-low",
+  "family": "Hydrogen",
+  "level": "Low",
+  "mode": "Chat",
+  "label": "Hydrogen · Low · Chat",
+  "tag": "Hydrogen-Low-Chat"
+ },
+ {
+  "provider": 12,
+  "model": "gemini-4-hydrogen-low",
+  "family": "Hydrogen",
+  "level": "Low",
+  "mode": "Task",
+  "label": "Hydrogen · Low · Task",
+  "tag": "Hydrogen-Low-Task"
+ },
+ {
+  "provider": 12,
+  "model": "gemini-pro-orchestrator-neon",
+  "family": "Orchestrator",
+  "level": "Neon",
+  "mode": "Chat",
+  "label": "Orchestrator · Neon · Chat",
+  "tag": "Orchestrator-Neon-Chat"
+ },
+ {
+  "provider": 12,
+  "model": "gemini-pro-orchestrator-neon",
+  "family": "Orchestrator",
+  "level": "Neon",
+  "mode": "Task",
+  "label": "Orchestrator · Neon · Task",
+  "tag": "Orchestrator-Neon-Task"
+ },
+ {
+  "provider": 12,
+  "model": "gemini-pro-orchestrator",
+  "family": "Orchestrator",
+  "level": "Carbon",
+  "mode": "Chat",
+  "label": "Orchestrator · Carbon · Chat",
+  "tag": "Orchestrator-Carbon-Chat"
+ },
+ {
+  "provider": 12,
+  "model": "gemini-pro-orchestrator",
+  "family": "Orchestrator",
+  "level": "Carbon",
+  "mode": "Task",
+  "label": "Orchestrator · Carbon · Task",
+  "tag": "Orchestrator-Carbon-Task"
+ },
+ {
+  "provider": 11,
+  "model": "gpt-6.3-astra",
+  "family": "GPT 6.3 Astra",
+  "level": "Low",
+  "mode": "Chat",
+  "label": "GPT 6.3 Astra · Low · Chat",
+  "tag": "GPT6.3Astra-Low-Chat"
+ },
+ {
+  "provider": 11,
+  "model": "gpt-6.3-astra",
+  "family": "GPT 6.3 Astra",
+  "level": "Low",
+  "mode": "Task",
+  "label": "GPT 6.3 Astra · Low · Task",
+  "tag": "GPT6.3Astra-Low-Task"
+ },
+ {
+  "provider": 11,
+  "model": "gpt-6.3-astra",
+  "family": "GPT 6.3 Astra",
+  "level": "Medium",
+  "mode": "Chat",
+  "label": "GPT 6.3 Astra · Medium · Chat",
+  "tag": "GPT6.3Astra-Medium-Chat"
+ },
+ {
+  "provider": 11,
+  "model": "gpt-6.3-astra",
+  "family": "GPT 6.3 Astra",
+  "level": "Medium",
+  "mode": "Task",
+  "label": "GPT 6.3 Astra · Medium · Task",
+  "tag": "GPT6.3Astra-Medium-Task"
+ },
+ {
+  "provider": 11,
+  "model": "gpt-6.3-astra",
+  "family": "GPT 6.3 Astra",
+  "level": "High",
+  "mode": "Chat",
+  "label": "GPT 6.3 Astra · High · Chat",
+  "tag": "GPT6.3Astra-High-Chat"
+ },
+ {
+  "provider": 11,
+  "model": "gpt-6.3-astra",
+  "family": "GPT 6.3 Astra",
+  "level": "High",
+  "mode": "Task",
+  "label": "GPT 6.3 Astra · High · Task",
+  "tag": "GPT6.3Astra-High-Task"
+ },
+ {
+  "provider": 11,
+  "model": "gpt-6.3-astra",
+  "family": "GPT 6.3 Astra",
+  "level": "Xhigh",
+  "mode": "Chat",
+  "label": "GPT 6.3 Astra · Xhigh · Chat",
+  "tag": "GPT6.3Astra-Xhigh-Chat"
+ },
+ {
+  "provider": 11,
+  "model": "gpt-6.3-astra",
+  "family": "GPT 6.3 Astra",
+  "level": "Xhigh",
+  "mode": "Task",
+  "label": "GPT 6.3 Astra · Xhigh · Task",
+  "tag": "GPT6.3Astra-Xhigh-Task"
+ },
+ {
+  "provider": 11,
+  "model": "gpt-6.3-astra",
+  "family": "GPT 6.3 Astra",
+  "level": "Max",
+  "mode": "Chat",
+  "label": "GPT 6.3 Astra · Max · Chat",
+  "tag": "GPT6.3Astra-Max-Chat"
+ },
+ {
+  "provider": 11,
+  "model": "gpt-6.3-astra",
+  "family": "GPT 6.3 Astra",
+  "level": "Max",
+  "mode": "Task",
+  "label": "GPT 6.3 Astra · Max · Task",
+  "tag": "GPT6.3Astra-Max-Task"
+ },
+ {
+  "provider": 11,
+  "model": "gpt-6.3-astra",
+  "family": "GPT 6.3 Astra",
+  "level": "Ultra",
+  "mode": "Chat",
+  "label": "GPT 6.3 Astra · Ultra · Chat",
+  "tag": "GPT6.3Astra-Ultra-Chat"
+ },
+ {
+  "provider": 11,
+  "model": "gpt-6.3-astra",
+  "family": "GPT 6.3 Astra",
+  "level": "Ultra",
+  "mode": "Task",
+  "label": "GPT 6.3 Astra · Ultra · Task",
+  "tag": "GPT6.3Astra-Ultra-Task"
+ },
+ {
+  "provider": 11,
+  "model": "gpt-6.3-astra",
+  "family": "GPT 6.3 Astra",
+  "level": "Persistent",
+  "mode": "Chat",
+  "label": "GPT 6.3 Astra · Persistent · Chat",
+  "tag": "GPT6.3Astra-Persistent-Chat"
+ },
+ {
+  "provider": 11,
+  "model": "gpt-6.3-astra",
+  "family": "GPT 6.3 Astra",
+  "level": "Persistent",
+  "mode": "Task",
+  "label": "GPT 6.3 Astra · Persistent · Task",
+  "tag": "GPT6.3Astra-Persistent-Task"
+ },
+ {
+  "provider": 11,
+  "model": "gpt-6.2-astra",
+  "family": "GPT 6.2 Astra",
+  "level": "Low",
+  "mode": "Chat",
+  "label": "GPT 6.2 Astra · Low · Chat",
+  "tag": "GPT6.2Astra-Low-Chat"
+ },
+ {
+  "provider": 11,
+  "model": "gpt-6.2-astra",
+  "family": "GPT 6.2 Astra",
+  "level": "Low",
+  "mode": "Task",
+  "label": "GPT 6.2 Astra · Low · Task",
+  "tag": "GPT6.2Astra-Low-Task"
+ },
+ {
+  "provider": 11,
+  "model": "gpt-6.2-astra",
+  "family": "GPT 6.2 Astra",
+  "level": "Medium",
+  "mode": "Chat",
+  "label": "GPT 6.2 Astra · Medium · Chat",
+  "tag": "GPT6.2Astra-Medium-Chat"
+ },
+ {
+  "provider": 11,
+  "model": "gpt-6.2-astra",
+  "family": "GPT 6.2 Astra",
+  "level": "Medium",
+  "mode": "Task",
+  "label": "GPT 6.2 Astra · Medium · Task",
+  "tag": "GPT6.2Astra-Medium-Task"
+ },
+ {
+  "provider": 11,
+  "model": "gpt-6.2-astra",
+  "family": "GPT 6.2 Astra",
+  "level": "High",
+  "mode": "Chat",
+  "label": "GPT 6.2 Astra · High · Chat",
+  "tag": "GPT6.2Astra-High-Chat"
+ },
+ {
+  "provider": 11,
+  "model": "gpt-6.2-astra",
+  "family": "GPT 6.2 Astra",
+  "level": "High",
+  "mode": "Task",
+  "label": "GPT 6.2 Astra · High · Task",
+  "tag": "GPT6.2Astra-High-Task"
+ },
+ {
+  "provider": 11,
+  "model": "gpt-6.2-astra",
+  "family": "GPT 6.2 Astra",
+  "level": "Xhigh",
+  "mode": "Chat",
+  "label": "GPT 6.2 Astra · Xhigh · Chat",
+  "tag": "GPT6.2Astra-Xhigh-Chat"
+ },
+ {
+  "provider": 11,
+  "model": "gpt-6.2-astra",
+  "family": "GPT 6.2 Astra",
+  "level": "Xhigh",
+  "mode": "Task",
+  "label": "GPT 6.2 Astra · Xhigh · Task",
+  "tag": "GPT6.2Astra-Xhigh-Task"
+ },
+ {
+  "provider": 11,
+  "model": "gpt-6.2-astra",
+  "family": "GPT 6.2 Astra",
+  "level": "Max",
+  "mode": "Chat",
+  "label": "GPT 6.2 Astra · Max · Chat",
+  "tag": "GPT6.2Astra-Max-Chat"
+ },
+ {
+  "provider": 11,
+  "model": "gpt-6.2-astra",
+  "family": "GPT 6.2 Astra",
+  "level": "Max",
+  "mode": "Task",
+  "label": "GPT 6.2 Astra · Max · Task",
+  "tag": "GPT6.2Astra-Max-Task"
+ },
+ {
+  "provider": 11,
+  "model": "gpt-6.2-astra",
+  "family": "GPT 6.2 Astra",
+  "level": "Ultra",
+  "mode": "Chat",
+  "label": "GPT 6.2 Astra · Ultra · Chat",
+  "tag": "GPT6.2Astra-Ultra-Chat"
+ },
+ {
+  "provider": 11,
+  "model": "gpt-6.2-astra",
+  "family": "GPT 6.2 Astra",
+  "level": "Ultra",
+  "mode": "Task",
+  "label": "GPT 6.2 Astra · Ultra · Task",
+  "tag": "GPT6.2Astra-Ultra-Task"
+ },
+ {
+  "provider": 11,
+  "model": "gpt-6.2-sol",
+  "family": "GPT 6.2 Sol",
+  "level": "Low",
+  "mode": "Chat",
+  "label": "GPT 6.2 Sol · Low · Chat",
+  "tag": "GPT6.2Sol-Low-Chat"
+ },
+ {
+  "provider": 11,
+  "model": "gpt-6.2-sol",
+  "family": "GPT 6.2 Sol",
+  "level": "Low",
+  "mode": "Task",
+  "label": "GPT 6.2 Sol · Low · Task",
+  "tag": "GPT6.2Sol-Low-Task"
+ },
+ {
+  "provider": 11,
+  "model": "gpt-6.2-sol",
+  "family": "GPT 6.2 Sol",
+  "level": "Medium",
+  "mode": "Chat",
+  "label": "GPT 6.2 Sol · Medium · Chat",
+  "tag": "GPT6.2Sol-Medium-Chat"
+ },
+ {
+  "provider": 11,
+  "model": "gpt-6.2-sol",
+  "family": "GPT 6.2 Sol",
+  "level": "Medium",
+  "mode": "Task",
+  "label": "GPT 6.2 Sol · Medium · Task",
+  "tag": "GPT6.2Sol-Medium-Task"
+ },
+ {
+  "provider": 11,
+  "model": "gpt-6.2-sol",
+  "family": "GPT 6.2 Sol",
+  "level": "High",
+  "mode": "Chat",
+  "label": "GPT 6.2 Sol · High · Chat",
+  "tag": "GPT6.2Sol-High-Chat"
+ },
+ {
+  "provider": 11,
+  "model": "gpt-6.2-sol",
+  "family": "GPT 6.2 Sol",
+  "level": "High",
+  "mode": "Task",
+  "label": "GPT 6.2 Sol · High · Task",
+  "tag": "GPT6.2Sol-High-Task"
+ },
+ {
+  "provider": 11,
+  "model": "gpt-6.2-sol",
+  "family": "GPT 6.2 Sol",
+  "level": "Xhigh",
+  "mode": "Chat",
+  "label": "GPT 6.2 Sol · Xhigh · Chat",
+  "tag": "GPT6.2Sol-Xhigh-Chat"
+ },
+ {
+  "provider": 11,
+  "model": "gpt-6.2-sol",
+  "family": "GPT 6.2 Sol",
+  "level": "Xhigh",
+  "mode": "Task",
+  "label": "GPT 6.2 Sol · Xhigh · Task",
+  "tag": "GPT6.2Sol-Xhigh-Task"
+ },
+ {
+  "provider": 11,
+  "model": "gpt-6.2-sol",
+  "family": "GPT 6.2 Sol",
+  "level": "Max",
+  "mode": "Chat",
+  "label": "GPT 6.2 Sol · Max · Chat",
+  "tag": "GPT6.2Sol-Max-Chat"
+ },
+ {
+  "provider": 11,
+  "model": "gpt-6.2-sol",
+  "family": "GPT 6.2 Sol",
+  "level": "Max",
+  "mode": "Task",
+  "label": "GPT 6.2 Sol · Max · Task",
+  "tag": "GPT6.2Sol-Max-Task"
+ },
+ {
+  "provider": 11,
+  "model": "gpt-6.2-sol",
+  "family": "GPT 6.2 Sol",
+  "level": "Ultra",
+  "mode": "Chat",
+  "label": "GPT 6.2 Sol · Ultra · Chat",
+  "tag": "GPT6.2Sol-Ultra-Chat"
+ },
+ {
+  "provider": 11,
+  "model": "gpt-6.2-sol",
+  "family": "GPT 6.2 Sol",
+  "level": "Ultra",
+  "mode": "Task",
+  "label": "GPT 6.2 Sol · Ultra · Task",
+  "tag": "GPT6.2Sol-Ultra-Task"
+ },
+ {
+  "provider": 11,
+  "model": "gpt-6.1-terra",
+  "family": "GPT 6.1 Terra",
+  "level": "Low",
+  "mode": "Chat",
+  "label": "GPT 6.1 Terra · Low · Chat",
+  "tag": "GPT6.1Terra-Low-Chat"
+ },
+ {
+  "provider": 11,
+  "model": "gpt-6.1-terra",
+  "family": "GPT 6.1 Terra",
+  "level": "Low",
+  "mode": "Task",
+  "label": "GPT 6.1 Terra · Low · Task",
+  "tag": "GPT6.1Terra-Low-Task"
+ },
+ {
+  "provider": 11,
+  "model": "gpt-6.1-terra",
+  "family": "GPT 6.1 Terra",
+  "level": "Medium",
+  "mode": "Chat",
+  "label": "GPT 6.1 Terra · Medium · Chat",
+  "tag": "GPT6.1Terra-Medium-Chat"
+ },
+ {
+  "provider": 11,
+  "model": "gpt-6.1-terra",
+  "family": "GPT 6.1 Terra",
+  "level": "Medium",
+  "mode": "Task",
+  "label": "GPT 6.1 Terra · Medium · Task",
+  "tag": "GPT6.1Terra-Medium-Task"
+ },
+ {
+  "provider": 11,
+  "model": "gpt-6.1-terra",
+  "family": "GPT 6.1 Terra",
+  "level": "High",
+  "mode": "Chat",
+  "label": "GPT 6.1 Terra · High · Chat",
+  "tag": "GPT6.1Terra-High-Chat"
+ },
+ {
+  "provider": 11,
+  "model": "gpt-6.1-terra",
+  "family": "GPT 6.1 Terra",
+  "level": "High",
+  "mode": "Task",
+  "label": "GPT 6.1 Terra · High · Task",
+  "tag": "GPT6.1Terra-High-Task"
+ },
+ {
+  "provider": 11,
+  "model": "gpt-6.1-terra",
+  "family": "GPT 6.1 Terra",
+  "level": "Xhigh",
+  "mode": "Chat",
+  "label": "GPT 6.1 Terra · Xhigh · Chat",
+  "tag": "GPT6.1Terra-Xhigh-Chat"
+ },
+ {
+  "provider": 11,
+  "model": "gpt-6.1-terra",
+  "family": "GPT 6.1 Terra",
+  "level": "Xhigh",
+  "mode": "Task",
+  "label": "GPT 6.1 Terra · Xhigh · Task",
+  "tag": "GPT6.1Terra-Xhigh-Task"
+ },
+ {
+  "provider": 11,
+  "model": "gpt-6.1-terra",
+  "family": "GPT 6.1 Terra",
+  "level": "Max",
+  "mode": "Chat",
+  "label": "GPT 6.1 Terra · Max · Chat",
+  "tag": "GPT6.1Terra-Max-Chat"
+ },
+ {
+  "provider": 11,
+  "model": "gpt-6.1-terra",
+  "family": "GPT 6.1 Terra",
+  "level": "Max",
+  "mode": "Task",
+  "label": "GPT 6.1 Terra · Max · Task",
+  "tag": "GPT6.1Terra-Max-Task"
+ },
+ {
+  "provider": 11,
+  "model": "gpt-6.1-terra",
+  "family": "GPT 6.1 Terra",
+  "level": "Ultra",
+  "mode": "Chat",
+  "label": "GPT 6.1 Terra · Ultra · Chat",
+  "tag": "GPT6.1Terra-Ultra-Chat"
+ },
+ {
+  "provider": 11,
+  "model": "gpt-6.1-terra",
+  "family": "GPT 6.1 Terra",
+  "level": "Ultra",
+  "mode": "Task",
+  "label": "GPT 6.1 Terra · Ultra · Task",
+  "tag": "GPT6.1Terra-Ultra-Task"
+ },
+ {
+  "provider": 11,
+  "model": "gpt-6.1-sol",
+  "family": "GPT 6.1 Sol",
+  "level": "Low",
+  "mode": "Chat",
+  "label": "GPT 6.1 Sol · Low · Chat",
+  "tag": "GPT6.1Sol-Low-Chat"
+ },
+ {
+  "provider": 11,
+  "model": "gpt-6.1-sol",
+  "family": "GPT 6.1 Sol",
+  "level": "Low",
+  "mode": "Task",
+  "label": "GPT 6.1 Sol · Low · Task",
+  "tag": "GPT6.1Sol-Low-Task"
+ },
+ {
+  "provider": 11,
+  "model": "gpt-6.1-sol",
+  "family": "GPT 6.1 Sol",
+  "level": "Medium",
+  "mode": "Chat",
+  "label": "GPT 6.1 Sol · Medium · Chat",
+  "tag": "GPT6.1Sol-Medium-Chat"
+ },
+ {
+  "provider": 11,
+  "model": "gpt-6.1-sol",
+  "family": "GPT 6.1 Sol",
+  "level": "Medium",
+  "mode": "Task",
+  "label": "GPT 6.1 Sol · Medium · Task",
+  "tag": "GPT6.1Sol-Medium-Task"
+ },
+ {
+  "provider": 11,
+  "model": "gpt-6.1-sol",
+  "family": "GPT 6.1 Sol",
+  "level": "High",
+  "mode": "Chat",
+  "label": "GPT 6.1 Sol · High · Chat",
+  "tag": "GPT6.1Sol-High-Chat"
+ },
+ {
+  "provider": 11,
+  "model": "gpt-6.1-sol",
+  "family": "GPT 6.1 Sol",
+  "level": "High",
+  "mode": "Task",
+  "label": "GPT 6.1 Sol · High · Task",
+  "tag": "GPT6.1Sol-High-Task"
+ },
+ {
+  "provider": 11,
+  "model": "gpt-6.1-sol",
+  "family": "GPT 6.1 Sol",
+  "level": "Xhigh",
+  "mode": "Chat",
+  "label": "GPT 6.1 Sol · Xhigh · Chat",
+  "tag": "GPT6.1Sol-Xhigh-Chat"
+ },
+ {
+  "provider": 11,
+  "model": "gpt-6.1-sol",
+  "family": "GPT 6.1 Sol",
+  "level": "Xhigh",
+  "mode": "Task",
+  "label": "GPT 6.1 Sol · Xhigh · Task",
+  "tag": "GPT6.1Sol-Xhigh-Task"
+ },
+ {
+  "provider": 11,
+  "model": "gpt-6.1-sol",
+  "family": "GPT 6.1 Sol",
+  "level": "Max",
+  "mode": "Chat",
+  "label": "GPT 6.1 Sol · Max · Chat",
+  "tag": "GPT6.1Sol-Max-Chat"
+ },
+ {
+  "provider": 11,
+  "model": "gpt-6.1-sol",
+  "family": "GPT 6.1 Sol",
+  "level": "Max",
+  "mode": "Task",
+  "label": "GPT 6.1 Sol · Max · Task",
+  "tag": "GPT6.1Sol-Max-Task"
+ },
+ {
+  "provider": 11,
+  "model": "gpt-6.1-sol",
+  "family": "GPT 6.1 Sol",
+  "level": "Ultra",
+  "mode": "Chat",
+  "label": "GPT 6.1 Sol · Ultra · Chat",
+  "tag": "GPT6.1Sol-Ultra-Chat"
+ },
+ {
+  "provider": 11,
+  "model": "gpt-6.1-sol",
+  "family": "GPT 6.1 Sol",
+  "level": "Ultra",
+  "mode": "Task",
+  "label": "GPT 6.1 Sol · Ultra · Task",
+  "tag": "GPT6.1Sol-Ultra-Task"
+ },
+ {
+  "provider": 11,
+  "model": "gpt-6-astra",
+  "family": "GPT 6 Astra",
+  "level": "Low",
+  "mode": "Chat",
+  "label": "GPT 6 Astra · Low · Chat",
+  "tag": "GPT6Astra-Low-Chat"
+ },
+ {
+  "provider": 11,
+  "model": "gpt-6-astra",
+  "family": "GPT 6 Astra",
+  "level": "Low",
+  "mode": "Task",
+  "label": "GPT 6 Astra · Low · Task",
+  "tag": "GPT6Astra-Low-Task"
+ },
+ {
+  "provider": 11,
+  "model": "gpt-6-astra",
+  "family": "GPT 6 Astra",
+  "level": "Medium",
+  "mode": "Chat",
+  "label": "GPT 6 Astra · Medium · Chat",
+  "tag": "GPT6Astra-Medium-Chat"
+ },
+ {
+  "provider": 11,
+  "model": "gpt-6-astra",
+  "family": "GPT 6 Astra",
+  "level": "Medium",
+  "mode": "Task",
+  "label": "GPT 6 Astra · Medium · Task",
+  "tag": "GPT6Astra-Medium-Task"
+ },
+ {
+  "provider": 11,
+  "model": "gpt-6-astra",
+  "family": "GPT 6 Astra",
+  "level": "High",
+  "mode": "Chat",
+  "label": "GPT 6 Astra · High · Chat",
+  "tag": "GPT6Astra-High-Chat"
+ },
+ {
+  "provider": 11,
+  "model": "gpt-6-astra",
+  "family": "GPT 6 Astra",
+  "level": "High",
+  "mode": "Task",
+  "label": "GPT 6 Astra · High · Task",
+  "tag": "GPT6Astra-High-Task"
+ },
+ {
+  "provider": 11,
+  "model": "gpt-6-astra",
+  "family": "GPT 6 Astra",
+  "level": "Xhigh",
+  "mode": "Chat",
+  "label": "GPT 6 Astra · Xhigh · Chat",
+  "tag": "GPT6Astra-Xhigh-Chat"
+ },
+ {
+  "provider": 11,
+  "model": "gpt-6-astra",
+  "family": "GPT 6 Astra",
+  "level": "Xhigh",
+  "mode": "Task",
+  "label": "GPT 6 Astra · Xhigh · Task",
+  "tag": "GPT6Astra-Xhigh-Task"
+ },
+ {
+  "provider": 11,
+  "model": "gpt-6-astra",
+  "family": "GPT 6 Astra",
+  "level": "Max",
+  "mode": "Chat",
+  "label": "GPT 6 Astra · Max · Chat",
+  "tag": "GPT6Astra-Max-Chat"
+ },
+ {
+  "provider": 11,
+  "model": "gpt-6-astra",
+  "family": "GPT 6 Astra",
+  "level": "Max",
+  "mode": "Task",
+  "label": "GPT 6 Astra · Max · Task",
+  "tag": "GPT6Astra-Max-Task"
+ },
+ {
+  "provider": 11,
+  "model": "gpt-6-astra",
+  "family": "GPT 6 Astra",
+  "level": "Ultra",
+  "mode": "Chat",
+  "label": "GPT 6 Astra · Ultra · Chat",
+  "tag": "GPT6Astra-Ultra-Chat"
+ },
+ {
+  "provider": 11,
+  "model": "gpt-6-astra",
+  "family": "GPT 6 Astra",
+  "level": "Ultra",
+  "mode": "Task",
+  "label": "GPT 6 Astra · Ultra · Task",
+  "tag": "GPT6Astra-Ultra-Task"
+ },
+ {
+  "provider": 11,
+  "model": "gpt-6-sol",
+  "family": "GPT 6 Sol",
+  "level": "Low",
+  "mode": "Chat",
+  "label": "GPT 6 Sol · Low · Chat",
+  "tag": "GPT6Sol-Low-Chat"
+ },
+ {
+  "provider": 11,
+  "model": "gpt-6-sol",
+  "family": "GPT 6 Sol",
+  "level": "Low",
+  "mode": "Task",
+  "label": "GPT 6 Sol · Low · Task",
+  "tag": "GPT6Sol-Low-Task"
+ },
+ {
+  "provider": 11,
+  "model": "gpt-6-sol",
+  "family": "GPT 6 Sol",
+  "level": "Medium",
+  "mode": "Chat",
+  "label": "GPT 6 Sol · Medium · Chat",
+  "tag": "GPT6Sol-Medium-Chat"
+ },
+ {
+  "provider": 11,
+  "model": "gpt-6-sol",
+  "family": "GPT 6 Sol",
+  "level": "Medium",
+  "mode": "Task",
+  "label": "GPT 6 Sol · Medium · Task",
+  "tag": "GPT6Sol-Medium-Task"
+ },
+ {
+  "provider": 11,
+  "model": "gpt-6-sol",
+  "family": "GPT 6 Sol",
+  "level": "High",
+  "mode": "Chat",
+  "label": "GPT 6 Sol · High · Chat",
+  "tag": "GPT6Sol-High-Chat"
+ },
+ {
+  "provider": 11,
+  "model": "gpt-6-sol",
+  "family": "GPT 6 Sol",
+  "level": "High",
+  "mode": "Task",
+  "label": "GPT 6 Sol · High · Task",
+  "tag": "GPT6Sol-High-Task"
+ },
+ {
+  "provider": 11,
+  "model": "gpt-6-sol",
+  "family": "GPT 6 Sol",
+  "level": "Xhigh",
+  "mode": "Chat",
+  "label": "GPT 6 Sol · Xhigh · Chat",
+  "tag": "GPT6Sol-Xhigh-Chat"
+ },
+ {
+  "provider": 11,
+  "model": "gpt-6-sol",
+  "family": "GPT 6 Sol",
+  "level": "Xhigh",
+  "mode": "Task",
+  "label": "GPT 6 Sol · Xhigh · Task",
+  "tag": "GPT6Sol-Xhigh-Task"
+ },
+ {
+  "provider": 11,
+  "model": "gpt-6-sol",
+  "family": "GPT 6 Sol",
+  "level": "Max",
+  "mode": "Chat",
+  "label": "GPT 6 Sol · Max · Chat",
+  "tag": "GPT6Sol-Max-Chat"
+ },
+ {
+  "provider": 11,
+  "model": "gpt-6-sol",
+  "family": "GPT 6 Sol",
+  "level": "Max",
+  "mode": "Task",
+  "label": "GPT 6 Sol · Max · Task",
+  "tag": "GPT6Sol-Max-Task"
+ },
+ {
+  "provider": 11,
+  "model": "gpt-6-sol",
+  "family": "GPT 6 Sol",
+  "level": "Ultra",
+  "mode": "Chat",
+  "label": "GPT 6 Sol · Ultra · Chat",
+  "tag": "GPT6Sol-Ultra-Chat"
+ },
+ {
+  "provider": 11,
+  "model": "gpt-6-sol",
+  "family": "GPT 6 Sol",
+  "level": "Ultra",
+  "mode": "Task",
+  "label": "GPT 6 Sol · Ultra · Task",
+  "tag": "GPT6Sol-Ultra-Task"
+ },
+ {
+  "provider": 11,
+  "model": "gpt-6-luna",
+  "family": "GPT 6 Luna",
+  "level": "Low",
+  "mode": "Chat",
+  "label": "GPT 6 Luna · Low · Chat",
+  "tag": "GPT6Luna-Low-Chat"
+ },
+ {
+  "provider": 11,
+  "model": "gpt-6-luna",
+  "family": "GPT 6 Luna",
+  "level": "Low",
+  "mode": "Task",
+  "label": "GPT 6 Luna · Low · Task",
+  "tag": "GPT6Luna-Low-Task"
+ },
+ {
+  "provider": 11,
+  "model": "gpt-6-luna",
+  "family": "GPT 6 Luna",
+  "level": "Medium",
+  "mode": "Chat",
+  "label": "GPT 6 Luna · Medium · Chat",
+  "tag": "GPT6Luna-Medium-Chat"
+ },
+ {
+  "provider": 11,
+  "model": "gpt-6-luna",
+  "family": "GPT 6 Luna",
+  "level": "Medium",
+  "mode": "Task",
+  "label": "GPT 6 Luna · Medium · Task",
+  "tag": "GPT6Luna-Medium-Task"
+ },
+ {
+  "provider": 11,
+  "model": "gpt-6-luna",
+  "family": "GPT 6 Luna",
+  "level": "High",
+  "mode": "Chat",
+  "label": "GPT 6 Luna · High · Chat",
+  "tag": "GPT6Luna-High-Chat"
+ },
+ {
+  "provider": 11,
+  "model": "gpt-6-luna",
+  "family": "GPT 6 Luna",
+  "level": "High",
+  "mode": "Task",
+  "label": "GPT 6 Luna · High · Task",
+  "tag": "GPT6Luna-High-Task"
+ },
+ {
+  "provider": 11,
+  "model": "gpt-6-luna",
+  "family": "GPT 6 Luna",
+  "level": "Xhigh",
+  "mode": "Chat",
+  "label": "GPT 6 Luna · Xhigh · Chat",
+  "tag": "GPT6Luna-Xhigh-Chat"
+ },
+ {
+  "provider": 11,
+  "model": "gpt-6-luna",
+  "family": "GPT 6 Luna",
+  "level": "Xhigh",
+  "mode": "Task",
+  "label": "GPT 6 Luna · Xhigh · Task",
+  "tag": "GPT6Luna-Xhigh-Task"
+ },
+ {
+  "provider": 11,
+  "model": "gpt-6-luna",
+  "family": "GPT 6 Luna",
+  "level": "Max",
+  "mode": "Chat",
+  "label": "GPT 6 Luna · Max · Chat",
+  "tag": "GPT6Luna-Max-Chat"
+ },
+ {
+  "provider": 11,
+  "model": "gpt-6-luna",
+  "family": "GPT 6 Luna",
+  "level": "Max",
+  "mode": "Task",
+  "label": "GPT 6 Luna · Max · Task",
+  "tag": "GPT6Luna-Max-Task"
+ },
+ {
+  "provider": 11,
+  "model": "gpt-5.6-luna",
+  "family": "GPT 5.6 Luna",
+  "level": "Low",
+  "mode": "Chat",
+  "label": "GPT 5.6 Luna · Low · Chat",
+  "tag": "GPT5.6Luna-Low-Chat"
+ },
+ {
+  "provider": 11,
+  "model": "gpt-5.6-luna",
+  "family": "GPT 5.6 Luna",
+  "level": "Low",
+  "mode": "Task",
+  "label": "GPT 5.6 Luna · Low · Task",
+  "tag": "GPT5.6Luna-Low-Task"
+ },
+ {
+  "provider": 11,
+  "model": "gpt-5.6-luna",
+  "family": "GPT 5.6 Luna",
+  "level": "Medium",
+  "mode": "Chat",
+  "label": "GPT 5.6 Luna · Medium · Chat",
+  "tag": "GPT5.6Luna-Medium-Chat"
+ },
+ {
+  "provider": 11,
+  "model": "gpt-5.6-luna",
+  "family": "GPT 5.6 Luna",
+  "level": "Medium",
+  "mode": "Task",
+  "label": "GPT 5.6 Luna · Medium · Task",
+  "tag": "GPT5.6Luna-Medium-Task"
+ },
+ {
+  "provider": 11,
+  "model": "gpt-5.6-luna",
+  "family": "GPT 5.6 Luna",
+  "level": "High",
+  "mode": "Chat",
+  "label": "GPT 5.6 Luna · High · Chat",
+  "tag": "GPT5.6Luna-High-Chat"
+ },
+ {
+  "provider": 11,
+  "model": "gpt-5.6-luna",
+  "family": "GPT 5.6 Luna",
+  "level": "High",
+  "mode": "Task",
+  "label": "GPT 5.6 Luna · High · Task",
+  "tag": "GPT5.6Luna-High-Task"
+ },
+ {
+  "provider": 11,
+  "model": "gpt-5.6-luna",
+  "family": "GPT 5.6 Luna",
+  "level": "Xhigh",
+  "mode": "Chat",
+  "label": "GPT 5.6 Luna · Xhigh · Chat",
+  "tag": "GPT5.6Luna-Xhigh-Chat"
+ },
+ {
+  "provider": 11,
+  "model": "gpt-5.6-luna",
+  "family": "GPT 5.6 Luna",
+  "level": "Xhigh",
+  "mode": "Task",
+  "label": "GPT 5.6 Luna · Xhigh · Task",
+  "tag": "GPT5.6Luna-Xhigh-Task"
+ },
+ {
+  "provider": 11,
+  "model": "gpt-5.6-luna",
+  "family": "GPT 5.6 Luna",
+  "level": "Max",
+  "mode": "Chat",
+  "label": "GPT 5.6 Luna · Max · Chat",
+  "tag": "GPT5.6Luna-Max-Chat"
+ },
+ {
+  "provider": 11,
+  "model": "gpt-5.6-luna",
+  "family": "GPT 5.6 Luna",
+  "level": "Max",
+  "mode": "Task",
+  "label": "GPT 5.6 Luna · Max · Task",
+  "tag": "GPT5.6Luna-Max-Task"
+ }
+]

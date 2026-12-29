@@ -1,0 +1,89 @@
+:root,:root[data-theme=light]{--rail:#e6e6e6;--pane:#f2f2f2;--paper:#f5f5f5;--ink:#191919;--line:#dedede;--quiet:#888;--active:#d9d9d9;--over:#e7e7e7;--field:#e5e5e5;--incoming:#fff;--outgoing:#95ec69;--green:#07b856;--action:#07c160;--accent:#07b657;--wx-icon:#4d4d4d}
+:root[data-theme=dark]{--rail:#252525;--pane:#262626;--paper:#111;--ink:#e2e2e2;--line:#343434;--quiet:#929292;--active:#414141;--over:#343434;--field:#393939;--incoming:#2b2b2b;--outgoing:#3eb575;--green:#07c160;--action:#07b65a;--accent:#07c160;--wx-icon:#c2c2c2}
+body,button,textarea,input,select{font-family:"Microsoft YaHei UI","Microsoft YaHei",sans-serif}
+#app{color:var(--ink);background:var(--paper);font-size:14px}
+.wx-rail{background:var(--rail);flex:0 0 63px;display:flex;align-items:center;flex-direction:column;gap:13px;padding:22px 0 16px;border-right:1px solid var(--line)}
+.wx-face{width:38px;height:38px;border-radius:5px;flex:none;border:none;background:linear-gradient(147deg,transparent 60%,#245855 61%),linear-gradient(32deg,#43847a 39%,transparent 40%),radial-gradient(circle at 67% 30%,#ffefbd 0 12%,transparent 13%),linear-gradient(#81c4d4,#ffe0a9)}
+.wx-rail .wx-face{margin-bottom:12px;cursor:pointer}
+.wx-tool{display:inline-grid;place-items:center;flex:none;width:32px;height:32px;background:none;color:var(--wx-icon);font-size:21px;border:0;padding:0;border-radius:5px;cursor:pointer}
+.wx-tool:hover{background:var(--active)}
+.wx-tool.lit{color:var(--green)}
+.wx-tool.lit svg{fill:currentColor}
+.wx-rail .wx-tool svg{width:25px;height:25px}
+.wx-rail .wx-tool:last-child{margin-top:auto}
+#sidebar{background:var(--pane);width:260px;flex:0 0 260px;position:relative;border-right:1px solid var(--line);padding:0;backdrop-filter:none}
+.side-head .logo,.side-foot,#room-icon,.room-sub,#btn-find,#btn-at,#composer #group-tools,.msg-foot,.send-btn svg,#search-key,.composer-dock::after,.composer-dock::before,#room-head::after,#room-head::before,.side-head::before{display:none!important}
+#sidebar .side-head{position:absolute;right:12px;top:0;height:64px;padding:0;z-index:3}
+#sidebar .search{height:30px;flex:none;margin:17px 53px 17px 12px}
+#sidebar #search,#sidebar #btn-new{height:30px;border-radius:5px;background:var(--field);box-shadow:none;border:0;color:var(--ink)}
+#sidebar #btn-new{width:30px;padding:0;display:grid;place-items:center}
+#sidebar #search{padding:0 8px 0 28px;cursor:text;font-size:13px}
+#sidebar #conv-list{margin:0;padding:0}
+#sidebar .conv-item{height:68px;margin:0;padding:0 13px;gap:11px;border-radius:0;cursor:pointer}
+#sidebar .conv-item:hover{background:var(--over)}
+#sidebar .conv-item.active{background:var(--active)}
+#sidebar .conv-line .name{font-size:15px;font-weight:400;color:var(--ink)}
+#sidebar .conv-preview{font-size:12px;margin-top:5px;color:var(--quiet)}
+#sidebar .conv-line .time{color:var(--quiet)}
+.conv-avatar,.conv-avatar>.avatar{border-radius:5px}
+.conv-avatar.stack{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:2px;background:var(--field);padding:2px;align-content:center}
+#conv-list .conv-avatar.stack .avatar{width:17px;height:17px;position:static;box-shadow:none;font-size:8px;border-radius:3px}
+.wx-empty,.wx-time{text-align:center;color:var(--quiet);font-size:12px;margin:16px auto}
+#main,#chat,#scroller{background:var(--paper);min-width:0}
+#chat #room-head{position:relative;inset:auto;height:64px;min-height:52px;flex:none;gap:6px;padding:0 18px 0 24px;background:var(--paper);border-bottom:1px solid var(--line);box-shadow:none;backdrop-filter:none}
+#room-head .room-title,#room-name,#room-count{font-size:17px;font-weight:400;color:var(--ink)}
+#room-head #btn-settings,#room-head #btn-back{border:0;box-shadow:none;background:none;color:var(--ink)}
+#room-head .wx-tool svg{width:19px}
+#chat #scroller{padding:0 24px 6px;flex:1 1 0;min-height:0}
+#messages .msg{gap:11px;margin:0 0 19px}
+#messages .msg.user{flex-direction:row-reverse;justify-content:flex-start}
+#messages .msg>.avatar{width:38px;height:38px;border-radius:5px;font-size:14px}
+#messages .msg-name{font-size:12px;font-weight:400;color:var(--quiet);margin:0 0 4px}
+#messages .msg .bubble{position:relative;border:none;box-shadow:none;border-radius:5px;padding:9px 12px;font-size:15px;line-height:1.48;background:var(--incoming);color:var(--ink);overflow:visible;min-height:39px}
+#messages .msg.user .bubble{background:var(--outgoing);color:#101710}
+#messages .bubble::before{content:'';position:absolute;inset:14px auto auto -4px;width:9px;height:9px;background:inherit;transform:rotate(45deg);border:0;box-shadow:none}
+#messages .user .bubble::before{left:auto;right:-4px}
+#messages .bubble::after{display:none}
+#chat #composer{position:relative;inset:auto;flex:none;background:var(--paper);border-top:1px solid var(--line);padding:0;pointer-events:auto;z-index:5}
+#composer>.composer-dock{padding:0 19px 48px;pointer-events:auto}
+#composer .composer-tools{height:44px;gap:10px;margin:0;overflow:visible}
+#composer .composer-tools .wx-tool{width:24px;height:28px;color:var(--ink)}
+#composer .target{margin-left:auto;background:none;color:var(--quiet);box-shadow:none;border:none}
+#composer .target select{color:var(--ink);font-size:13px;background:transparent}
+#composer .target option{color:CanvasText;background:Canvas}
+#composer #roster-toggle{font-size:13px;font-weight:400;padding:0 6px;border:none;box-shadow:none;color:var(--ink);background:none}
+#composer #roster-toggle:hover,#composer #roster-toggle[aria-expanded=true]{background:var(--field);color:var(--green)}
+#composer .composer-row,#composer .input-wrap,#composer #input{padding:0;border:none;box-shadow:none;outline:none;background:none;border-radius:0;backdrop-filter:none}
+#composer .composer-row{position:static}
+#composer #input{font-size:15px;color:var(--ink);min-height:clamp(54px,11vh,122px);max-height:19vh;line-height:1.5;overflow:auto}
+#composer #btn-send{position:absolute;right:20px;bottom:13px;height:32px;width:92px;border-radius:5px;color:white;background:var(--action);border:none;opacity:1;box-shadow:none;font-size:14px;cursor:pointer}
+#btn-send::after{content:'发送'}
+#composer #btn-send:disabled{background:var(--field);color:var(--green);cursor:default}
+#composer #btn-send.stopping{background:#e55}
+#btn-send.stopping::after{content:'停止'}
+.wx-hint{position:absolute;right:125px;bottom:20px;color:var(--quiet);font-size:12px;pointer-events:none}
+#composer #roster,.wx-emojis{position:absolute;bottom:calc(100% - 2px);left:12px;right:12px;background:var(--incoming);border:1px solid var(--line);border-radius:9px;box-shadow:0 4px 20px #0002;z-index:9;margin:0;color:var(--ink)}
+.wx-emojis:not([hidden]){display:grid;grid-template-columns:repeat(7,1fr);padding:10px;max-width:310px}
+.wx-emojis button{font-size:21px;border:0;background:none;cursor:pointer;padding:4px}
+.wx-emojis button:hover{background:var(--field)}
+#chat #find{top:64px}
+#chat #btn-to-bottom{bottom:calc(21vh + 55px)}
+#app #roster-grid{max-height:32vh}
+@media(max-width:920px){#sidebar{width:216px;flex-basis:216px}.wx-rail{flex-basis:50px}#composer .target-label{display:none}}
+@media(max-width:760px){#composer .composer-tools{gap:5px}#composer>.composer-dock{padding-inline:9px}#chat #scroller{padding-inline:12px}#chat #room-head{padding:0 9px;gap:2px}#room-head .wx-tool{width:24px}.wx-hint{display:none}}
+@media(max-width:600px){html.mobile-chat .wx-rail{display:none}#sidebar{flex:1;width:auto}#chat #room-head{height:52px}#composer #input{min-height:52px}#messages .msg .bubble{font-size:14px}#room-name,#room-count{font-size:15px}}
+
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--rail:#252525;--pane:#262626;--paper:#111;--ink:#e2e2e2;--line:#343434;--quiet:#929292;--active:#414141;--over:#343434;--field:#393939;--incoming:#2b2b2b;--outgoing:#3eb575;--green:#07c160;--action:#07b65a;--accent:#07c160;--wx-icon:#c2c2c2}}#app #room-head .icon-btn::before,#composer .send-btn::before,#composer .target::before,#composer .target::after{display:none!important}
+#composer .target select{appearance:auto;cursor:pointer;min-width:0;width:auto;padding:2px 4px}
+#composer .composer-tools .spacer{display:none}
+#composer .target{margin-inline-start:auto;padding:0}
+#composer .target-label{margin-right:4px}
+#composer .wx-tool:hover,#room-head #btn-settings:hover{background:var(--field)}
+#app #roster-grid button[aria-pressed=true]{color:var(--green)}
+#app #roster-grid button{font-weight:400}
+#composer .wx-tool:focus-visible,.wx-rail button:focus-visible{outline:2px solid var(--green)}
+#app .wx-tool:disabled{opacity:.4}
+#app .msg .bubble{user-select:text}
+#composer #input{width:100%;resize:none}
+#composer .wx-emojis{max-height:34vh;overflow:auto}
+@media(max-width:660px){#composer .target select{padding:0;font-size:12px}#composer .composer-tools{gap:3px}}

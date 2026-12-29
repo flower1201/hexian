@@ -1,0 +1,24 @@
+.task-tabs{display:flex;flex:none;background:var(--field);padding:3px;border-radius:8px;gap:2px}
+.task-tabs button,.task-options button,.run-approve button{border:0;background:transparent;font:inherit;font-size:13px;color:var(--ink);cursor:pointer;padding:5px 10px;border-radius:6px}
+.task-tabs .on{background:var(--incoming);color:var(--green);font-weight:600;box-shadow:0 1px 3px #0001}
+#composer.in-task .composer-tools>:not(.task-tabs):not(.task-target){display:none!important}
+.task-options{margin:0 0 7px;max-height:27vh;overflow:auto;pointer-events:auto}
+.task-path,.task-selectors,.task-note{display:flex;gap:7px;align-items:center;margin-bottom:6px}
+.task-options button,.run-approve button{background:var(--field);flex:none}
+.task-options :is(input,select){background:var(--incoming);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:6px 8px;font:inherit;font-size:13px;min-width:0;flex:1}
+.task-note{color:var(--quiet);font-size:12px;justify-content:space-between}
+.task-note.warn{color:#df6846}
+#live #status{white-space:pre-wrap;overflow-wrap:anywhere;max-height:9vh;overflow:auto}
+.run-details,.run-approve{margin:8px auto;padding:10px 14px;background:var(--incoming);color:var(--ink);border-radius:8px;font-size:13px;max-width:720px}
+.run-details summary{cursor:pointer;color:var(--quiet)}
+.run-details pre,.run-approve pre{font:12px/1.6 Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;max-height:20vh;overflow:auto;user-select:text}
+.run-approve{border:1px solid #ce9148}
+.run-approve button:last-child{background:#077f5c;color:white;margin-left:10px}
+#composer .composer-tools{overflow-x:auto!important}
+@media(max-width:900px){#composer .composer-tools{gap:6px}.task-tabs button{padding:4px 6px}#composer .target-label{display:none}}
+@media(max-width:720px){#composer .composer-tools{justify-content:flex-start;min-height:40px}#composer .composer-tools .wx-tool{display:none}.task-selectors{flex-wrap:wrap}.task-options select{padding:5px 2px;font-size:12px}#composer.in-task #input{min-height:40px}}
+
+.task-target{display:none}
+#composer.in-task .task-target{display:block;min-width:0;max-width:70%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer;color:var(--green);background:var(--field);border:0;font-size:13px;padding:6px 12px;border-radius:6px}
+#composer.in-task #roster{bottom:100%}
+.run-approve pre{white-space:pre-wrap;word-break:break-word}

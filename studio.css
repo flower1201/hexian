@@ -1,0 +1,46 @@
+.locked #app{display:none!important}
+.st-login{position:fixed;inset:0;background:radial-gradient(ellipse at 18% 5%,#14866332,transparent 55%),var(--paper);display:grid;place-items:center;overflow:auto;color:var(--ink);padding:24px}
+.st-login form{width:min(100%,390px);background:var(--incoming);padding:36px;border:1px solid var(--line);border-radius:20px;box-shadow:0 20px 70px #0001}
+.st-logo{font-size:13px;letter-spacing:1px;font-weight:600;color:var(--green)}
+.st-login h1{font-size:26px;margin:16px 0 5px}
+.st-note{font-size:13px;line-height:1.75;color:var(--quiet);margin:6px 0 13px;overflow-wrap:anywhere}
+.st-row:not([hidden]){display:grid;gap:7px;margin:15px 0;color:var(--ink);font-size:13px}
+.st-row :is(input,textarea,select),.bulk input[type=search]{font:inherit;color:inherit;background:var(--paper);border:1px solid var(--line);padding:11px 12px;min-width:0;width:100%;border-radius:8px;outline-color:var(--green)}
+.st-row textarea{resize:vertical;min-height:80px}
+.studio-box{color:var(--ink);background:var(--incoming);width:min(690px,95vw);max-height:90vh;border:1px solid var(--line);border-radius:18px;padding:24px 28px;overflow:auto;box-shadow:0 20px 90px #0003}
+.studio-box::backdrop{background:#10181766;backdrop-filter:blur(4px)}
+.st-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.st-head h2{font-size:19px;margin:0}
+.studio-box button,.st-login button{border:0;color:inherit;background:var(--field);cursor:pointer;padding:8px 12px;font:inherit;font-size:13px;border-radius:7px}
+.studio-box button:hover{box-shadow:inset 0 0 0 1px var(--green)}
+.st-login .st-primary,.studio-box .st-primary{background:#079965;color:#fff;padding:12px;width:100%;font-size:14px;font-weight:600}
+.studio-box button:disabled{opacity:.55}
+.st-buttons,.st-picked,.batch-actions{display:flex;gap:6px;flex-wrap:wrap}
+.st-picked{margin:14px 0}
+.st-picked button,.studio-box a{color:var(--green)}
+.studio-box details{margin:16px 0;cursor:pointer;font-size:14px}
+.role-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:7px;max-height:31vh;overflow:auto}
+.role-list button{text-align:left;padding:12px;background:var(--paper)}
+.role-list small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:var(--quiet);font-size:12px;line-height:1.6;margin-top:5px}
+.web-list .st-head{padding:12px 0;border-top:1px solid var(--line);font-size:14px}
+.web-list a{margin-left:auto;text-decoration:none}
+.wx-rail{overflow:auto;scrollbar-width:none;gap:clamp(5px,1.5vh,13px)}
+.wx-rail .st-side{position:relative;border:0;background:none;cursor:pointer;color:var(--ink);padding:2px;width:44px;height:34px;flex:none;display:grid;place-items:center;border-radius:8px;font-size:12px}
+.wx-rail .st-side:hover{background:var(--active)}
+.wx-rail .st-side.ready:after{content:'';background:var(--green);width:8px;height:8px;border-radius:100%;position:absolute;bottom:1px;right:5px;border:1px solid var(--rail)}
+.wx-rail .st-side .avatar{width:26px;height:26px}
+.wx-rail .st-sky{margin-top:auto}
+.wx-rail .wx-tool:last-child{margin-top:0}
+.bulk{margin:12px 0}
+.bulk-list{max-height:190px;overflow:auto;margin:8px 0}
+.bulk-list label{display:flex;align-items:center;gap:8px;padding:7px;overflow-wrap:anywhere}
+.bulk-list label:hover{background:var(--field)}
+.bulk-list input[type=checkbox]{accent-color:var(--green);width:16px;flex:none}
+.bulk-list label[hidden]{display:none}
+.bulk input[type=search]{margin-bottom:8px}
+.provider-page .pa-batch{color:white;background:#079965}
+.ptabs .ptab{max-width:215px;overflow-wrap:anywhere}
+.edit-preview:not([hidden]){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:10px}.edit-preview textarea{font:13px/1.6 Consolas,monospace;white-space:pre-wrap}
+
+.rail-tip{position:fixed;z-index:9999;pointer-events:none;background:#242629;color:#fff;border:1px solid #ffffff24;box-shadow:0 3px 12px #0002;padding:6px 10px;border-radius:6px;font:13px/1.4 "Microsoft YaHei UI",sans-serif;white-space:nowrap}
+.rail-tip[hidden]{display:none}

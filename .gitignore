@@ -1,0 +1,25 @@
+# Credentials and runtime state
+/owner.json
+/rooms.*
+/providers.json
+/roles.json
+/web-accounts.json
+/codex-path.txt
+*.tmp
+*.new
+*.log
+*.db*
+*.sqlite*
+*.key
+*.pem
+.env*
+/empty/
+/Sky/
+/WebProfiles/
+node_modules/
+__pycache__/
+*.pyc
+*.exe
+*.dll
+*.zip
+/index.html

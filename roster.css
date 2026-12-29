@@ -1,0 +1,19 @@
+#composer .composer-tools{margin-left:0;overflow:hidden;max-width:100%}
+#roster-toggle{flex:none;color:var(--accent);font-weight:600;white-space:pre;cursor:pointer;padding:0 10px}
+#roster-toggle[aria-expanded=true]{background:var(--accent);color:white}
+#roster{position:relative;margin:0 0 10px;padding:10px;border:1px solid var(--faint);border-radius:16px;background:var(--select)}
+#roster[hidden]{display:none}
+.roster-head{display:flex;align-items:center;gap:6px;margin-bottom:8px}
+.roster-head input{min-width:0;flex:1;background:var(--select);color:inherit;font:inherit;border:0;padding:8px 10px;border-radius:10px}
+.roster-head button{flex:none;cursor:pointer}
+#roster-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(215px,100%),1fr));gap:5px;max-height:min(35dvh,340px);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+#roster-grid button{display:flex;align-items:center;text-align:left;gap:8px;color:inherit;font:inherit;font-size:13px;border:1px solid transparent;background:transparent;border-radius:10px;padding:7px;cursor:pointer;overflow-wrap:anywhere}
+#roster-grid .avatar{width:24px;height:24px;flex:none}
+#roster-grid button:hover{background:var(--select)}
+#roster-grid button[aria-pressed=true]{border-color:var(--accent);color:var(--accent);background:var(--select)}
+#roster-grid button[aria-pressed=true]::after{content:'✓';margin-left:auto}
+@media(max-width:760px){#composer .target-label{display:none}#composer .target select{min-width:0;width:88px}}
+@media(max-width:520px){#composer #group-tools{display:none}#composer .composer-tools{justify-content:space-between;display:flex}#composer .composer-tools .spacer{display:none}}
+#composer .composer-tools{display:flex!important}
+#composer #roster{pointer-events:auto;background:var(--bg,Canvas);backdrop-filter:blur(25px)}
+@media(max-width:600px){#composer #group-tools{display:none}#composer .composer-tools{justify-content:space-between;margin:0 0 8px}}

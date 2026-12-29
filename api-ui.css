@@ -1,0 +1,22 @@
+.profile:has(.provider-page){align-items:start;padding:36px 24px}
+.provider-page{width:min(100%,700px)}
+.phead,.pactions,.ptabs,.presets{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.phead{justify-content:space-between}
+.phead h2{margin:0}
+.psub,.pstatus,.pclear{color:var(--quiet);font-size:12px;line-height:1.7;margin-top:9px}
+.ptabs{margin:18px 0;max-height:135px;overflow:auto}
+.provider-page button,.pform input:not([type=checkbox]),.pselect{border:1px solid var(--line);background:var(--field);color:var(--ink);border-radius:6px;padding:8px 12px;font:inherit;min-width:0}
+.provider-page button{font-size:13px}
+.ptabs button{display:grid;gap:4px;max-width:100%;min-width:130px}
+.provider-page .sel{border-color:var(--green)}
+.pform{padding:22px;background:var(--pane);border:1px solid var(--line);border-radius:12px}
+.pform h3{margin:0 0 15px}
+.pfield{display:grid;grid-template-columns:92px 1fr;align-items:center;margin-top:14px}
+.pform input:not([type=checkbox]),.pselect{background:var(--paper);width:100%;padding:10px}
+.pform input:focus{outline:1px solid var(--green)}
+.pselect{margin-top:8px}
+.pactions{justify-content:flex-end;margin-top:14px}
+.provider-page .pa-save,.provider-page .padd{background:#07ae59;border:0;color:white;padding:9px 17px}
+.provider-page .pa-delete{margin-right:auto;color:#e65353}
+.pstatus{color:var(--ink);font-size:14px}
+@media(max-width:900px){.pfield{grid-template-columns:1fr;gap:6px}.profile:has(.provider-page){padding:48px 10px 18px}.pform{padding:12px}}
