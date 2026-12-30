@@ -1,4 +1,4 @@
-import paths
+import paths,stat
 """One model per run. Model proposes JSON, local broker enforces permissions."""
 from pathlib import Path
 import difflib,json,os,secrets,subprocess as sp,tempfile,threading,time,re,shutil
@@ -48,7 +48,9 @@ class Run:
         dest=self.path/p
         if not dest.is_absolute():raise ValueError('请使用普通文件路径')
         for x in (dest,*dest.parents):
-            if x.is_symlink() or x.is_junction():raise ValueError('不跟随链接或联接点')
+            try:attrs=getattr(x.lstat(),'st_file_attributes',0)
+            except FileNotFoundError:continue
+            if x.is_symlink() or attrs & stat.FILE_ATTRIBUTE_REPARSE_POINT:raise ValueError('不跟随链接或联接点')
         dest=dest.resolve()
         if self.mode!='danger-full-access' and not dest.is_relative_to(self.path):raise ValueError('路径在工作区之外')
         if sensitive(dest.relative_to(self.path) if dest.is_relative_to(self.path) else dest) or sensitive(Path(dest.name)) or any(part.lower() in ('.ssh','.aws','.codex','webprofiles','.git') for part in dest.parts) or dest.is_relative_to(paths.root) or dest.is_relative_to(paths.data):raise ValueError('不可通过文件工具访问敏感目录或群聊程序目录')

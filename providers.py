@@ -1,4 +1,4 @@
-import ctypes as c,json,base64,threading,urllib.request as req,urllib.parse as parse
+import ssl,ctypes as c,json,base64,threading,urllib.request as req,urllib.parse as parse
 from pathlib import Path
 from paths import data
 DB=data/'providers.json'
@@ -33,7 +33,14 @@ def request(x,history=None,listing=False,role='',agent=False):
         body=json.dumps(dict(model=x['model'],messages=messages,stream=False)).encode()
     url=root+('/models' if listing else '/chat/completions')
     try:
-        with req.build_opener(NoRedirect()).open(req.Request(url,data=body,headers=headers),timeout=30 if history is None else 180) as res:
+        handlers=[NoRedirect()]
+        if root.startswith('https://'):
+            context=ssl.create_default_context()
+            # Retain platform trust and verification, with an optional user-managed CA bundle.
+            ca=DB.parent/'trusted-ca.pem'
+            if ca.is_file():context.load_verify_locations(cafile=str(ca))
+            handlers.append(req.HTTPSHandler(context=context))
+        with req.build_opener(*handlers).open(req.Request(url,data=body,headers=headers),timeout=30 if history is None else 180) as res:
             data=json.loads(res.read(8000000))
         if listing:return [v['id'] for v in data['data'] if isinstance(v.get('id'),str)][:1000]
         text=data['choices'][0]['message']['content']
@@ -42,6 +49,10 @@ def request(x,history=None,listing=False,role='',agent=False):
     except req.HTTPError as e:
         raise ValueError('HTTP '+str(e.code)+' · '+{401:'请检查密钥',403:'访问被拒绝',404:'检查接口地址和模型 ID',429:'限流或额度不足'}.get(e.code,'服务商拒绝请求，请检查配置'))
     except (KeyError,IndexError,TypeError,ValueError,AttributeError):raise ValueError('响应格式不符合 OpenAI 兼容接口')
+    except req.URLError as e:
+        if isinstance(e.reason,ssl.SSLCertVerificationError):
+            raise ValueError('证书验证失败，请检查域名、系统时间及 Windows 受信任根证书')
+        raise ValueError('连接失败，请检查服务地址和网络')
     except Exception:raise ValueError('连接失败，请检查地址、网络和证书')
 def handle(d):
     op=d.get('op','list')

@@ -10,11 +10,11 @@ url='http://'+host
 models=['deepseek-r1:14b','qwen2.5:7b-instruct','qwen2.5:3b-instruct','muse-ember-1.1-free','flint-v1.1-free','hy4-flash-free','iceman-free','nemotron-3.5-super-vl-free','mimo-v2.6-flash-free','big-pickle']
 lock=threading.Lock()
 db=data/'rooms.json'
-import local_models,accounts,providers,studio,webbridge,member_tasks
+import h3,local_models,accounts,providers,studio,webbridge,member_tasks
 models.extend(['我','GPT','Gemini'])
 catalog={i:v for i,v in enumerate(json.loads(Path('catalog.json').read_bytes()),13)}
 models.extend(v['label'] for v in catalog.values())
-def ask(i,h,task=None):
+def ask(i,h,task=None,web=None):
     role=''
     if i>=100000:
         persona=studio.roles()[i-100000]
@@ -22,7 +22,7 @@ def ask(i,h,task=None):
         role='你的角色是'+persona['name']+'，职责：'+persona['desc']+'。请按角色回答，只提供文字建议，不执行操作。'
     if task:
         role=role.split('。请按角色回答')[0]+'\n'+task
-    if 800<=i<806:return webbridge.ask(i,h,role,agent=bool(task))
+    if 800<=i<808:return webbridge.ask(i,h,role,agent=bool(task),selection=web)
     if i<3 or 50000<=i<100000:
         context=json.dumps(h[-24:],ensure_ascii=False)[-12000:]
         system=role if task else role+'你在多人群聊中，只代表自己回答最后的问题，不执行操作。'
@@ -82,11 +82,15 @@ class Handler(BaseHTTPRequestHandler):
         if not studio.session(token):return self.reply({},401)
         if self.path=='/logout':
             studio.sessions.pop(token,None);return self.reply(True)
+        if self.path=='/h3':return self.reply(h3.handle(d,url))
         if self.path=='/web':
             try:return self.reply(webbridge.manage(d))
             except Exception:return self.reply({'error':'浏览器启动失败，请检查 Edge 和 Node.js'})
+        def selected(i,h,task=None):
+            if d.get('web'):return ask(i,h,task=task,web=d['web'])
+            return ask(i,h,task=task)
         if self.path=='/task':
-            try:return self.reply(member_tasks.handle(token,d,db,ask))
+            try:return self.reply(member_tasks.handle(token,d,db,selected))
             except Exception:return self.reply({'error':'任务请求失败，请检查目录和本机 Codex 状态'})
         if self.path=='/launch':
             if d.get('tool')!='sky':return self.send_error(400)
@@ -115,13 +119,13 @@ class Handler(BaseHTTPRequestHandler):
         if self.path in ('/account','/login') and d.get('i') in (11,12):
             return self.reply({'state':accounts.state(d['i'],self.path=='/login')})
         def valid(i):
-            return type(i) is int and i!=10 and (0<=i<len(models) or 800<=i<806 or 1000<=i<1000+len(providers.load()) or 50000<=i<50000+len(local_models.db["names"]) or 100000<=i<100000+len(studio.roles()))
+            return type(i) is int and i!=10 and (0<=i<len(models) or 800<=i<808 or 1000<=i<1000+len(providers.load()) or 50000<=i<50000+len(local_models.db["names"]) or 100000<=i<100000+len(studio.roles()))
         if self.path=='/roles':
             try:return self.reply(studio.create(d,valid) if d.get('members') else {'roles':studio.roles()})
             except ValueError as e:return self.reply({'error':str(e)})
         def answer(i):
             try:
-                t=ask(i,d['h'])
+                t=selected(i,d['h'])
                 return {'text':t} if t else {'error':'没有收到正文，请重试'}
             except ValueError as e:return {'error':str(e)[:100]}
             except Exception:return {'error':'请求失败或超时，请检查模型服务状态'}

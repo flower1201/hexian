@@ -63,3 +63,9 @@
 .hx-library .st-note{margin:6px 0}
 .hx-library .st-row :is(input,select){padding:9px 10px}
 .hx-library .st-primary{position:sticky;bottom:0}
+.wx-rail .web-entry small{position:absolute;right:1px;bottom:1px;color:white;background:#168865;font-size:10px;line-height:15px;width:15px;border-radius:5px}
+.web-models{padding:4px 12px;overflow:auto;max-height:100px}
+.web-options{display:flex;align-items:center;gap:7px;margin:5px 0;flex-wrap:wrap}
+.web-options :is(button,select){font:13px system-ui;max-width:200px;padding:5px 9px;cursor:pointer;color:var(--ink);border:1px solid var(--line);border-radius:7px;background:var(--field)}
+.web-options button.on{background:#078760;color:white}
+.web-options option{background:Canvas;color:CanvasText}

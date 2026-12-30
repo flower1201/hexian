@@ -51,6 +51,7 @@ s+=Path('bootstrap.js').read_text(encoding='utf8')
 for name in ('personas','skills'):
  s+='const '+name+'='+Path(name+'.json').read_text(encoding='utf8').replace('<','\\u003c')+';\n'
 s+='const variants='+Path('catalog.json').read_text(encoding='utf8')+';\n'
+s+=Path('web_accounts.js').read_text(encoding='utf8')+'\n'
 s+=Path('connections.js').read_text(encoding='utf8')+'\n'
 s+=Path('chat.js').read_text(encoding='utf-8-sig')+'\n</script></body></html>'
 s=s.replace('</style></head>',Path('roster.css').read_text(encoding='utf-8-sig')+'</style></head>')

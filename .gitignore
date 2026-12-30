@@ -31,3 +31,4 @@ __pycache__/
 *.spec
 /cli-settings.json
 /ollama-library.json
+/web-options.json
