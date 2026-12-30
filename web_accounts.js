@@ -85,6 +85,7 @@ function webAccount(n,shortcut=false,initial=''){
    const result=await api('web',{index:n,op})
    if(result.error){paint();note.textContent=result.error;return}
    if(['switch','manual','login'].includes(op)){
+    delete pickerChoices[id]
     for(const room of rooms)if(room.webChoices)delete room.webChoices[id]
     await save()
    }
@@ -102,6 +103,45 @@ function webAccount(n,shortcut=false,initial=''){
  else if(initial)act(initial)
  else if(shortcut&&!webIds.includes(id))act('login')
 }
+let pickerChoices={},pickerSession=0
+async function refreshWebMembers(){
+ const session=++pickerSession
+ try{
+  const result=await api('web',{op:'list'})
+  if(session!==pickerSession||!dlg.open||!Array.isArray(result.ids))return
+  const changed=JSON.stringify([webIds,webConfig,webStatus])!==JSON.stringify([result.ids.map(n=>800+n),result.options||{},result.status||{}])
+  if(changed){
+   if(tab>=11&&!webIds.includes(tab===11?807:806)&&result.ids.includes(tab===11?7:6))pickerWeb=true
+   loadConnectionState(result)
+  }
+  if(Object.values(result.status||{}).some(s=>s.busy))setTimeout(()=>{if(session===pickerSession&&dlg.open)refreshWebMembers()},1800)
+ }catch{if(session===pickerSession&&dlg.open)$('purpose-note').textContent='刷新网页连接失败，请重新打开群设置。'}
+}
+function webMemberSettings(id){
+ const n=id-800
+ const row=make($('members'),'web-options')
+ row.style.gridColumn='1 / -1'
+ if(id===806){
+  gemControls(row,true,pickerChoices[id]?.gemini||'Chat:Auto',value=>{pickerChoices[id]={gemini:value}})
+ }else{
+  make(row,'','GPT 网页模型','strong')
+  const select=make(row,'','','select')
+  select.setAttribute('aria-label','GPT 网页模型')
+  select.add(new Option('网页默认',''))
+  for(const name of webConfig[n]?.model||[])select.add(new Option(name,name))
+  const saved=pickerChoices[id]?.model
+  if(saved&&!Array.from(select.options).some(o=>o.value===saved))select.add(new Option('需重选 · '+saved,saved))
+  select.value=saved||''
+  select.onchange=()=>{pickerChoices[id]=select.value?{model:select.value}:{}}
+ }
+}
+function webConnectActions(n,row){
+ const active=webStatus[n]?.busy
+ const on=webIds.includes(800+n)
+ make(row,'',webName(n)+' · '+(on?'已连接':webStatus[n]?.note||'未连接'),'span')
+ if(!on)button(row,'登录',()=>webAccount(n,false,'login')).disabled=!!active
+ button(row,'重新同步',()=>webAccount(n,false,'sync')).disabled=!!active
+}
 function webPicker(){
  const n=tab===11?7:6
  const bar=make($('members'),'web-options')
@@ -110,7 +150,10 @@ function webPicker(){
  button(bar,'网页',()=>{pickerWeb=true;renderPicker()},pickerWeb?'on':'')
  button(bar,pickerWeb?'管理网页账号':'配置 CLI',()=>pickerWeb?webAccount(n):loginPage(tab,document.querySelector('[aria-label="'+(tab===11?'登录 OpenAI':'登录 Gemini')+'"]')))
  $('filters').hidden=pickerWeb
- if(pickerWeb)$('purpose-note').textContent=webIds.includes(800+n)?'加入后，可在输入框上方选择网页实际提供的模型。':'请先通过「管理网页账号」登录。'
+ if(pickerWeb){
+  $('purpose-note').textContent=webIds.includes(800+n)?'勾选网页成员后可选择模型。':'已登录请先关闭专用窗口，再点「重新同步」。'
+  webConnectActions(n,bar)
+ }
 }
 function gemControls(host,show,setting,onChange){
  host.hidden=!show
@@ -123,7 +166,7 @@ function gemControls(host,show,setting,onChange){
  title.title='只切换 Gemini 网页模式，不改变合弦本地文件权限。'
  function select(label,items,current){
   const s=make(host,'','','select')
-  s.setAttribute('aria-label',label);s.title=label;s.disabled=busy()
+  s.setAttribute('aria-label',label);s.title=label;s.disabled=busy()&&!dlg.contains(host)
   for(const [id,name] of items)s.add(new Option(name,id))
   s.value=current
   return s

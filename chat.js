@@ -98,13 +98,14 @@ $('done').onclick=()=>$('prefs').close()
 function edit(add){
  $('apply').disabled=false;adding=add;let a=add?fresh():r
  $('dlg-title').textContent=add?'新建聊天':'群设置';$('name').value=add?'':a.title;$('del').hidden=add;$('apply').textContent=add?'创建':'完成'
+ pickerChoices=structuredClone(a.webChoices||{})
  selected=new Set(a.ids.filter(i=>!isLocal(i)||localIds.includes(i)));pendingIds.clear();verified.clear();switchTab(12)
- dlg.showModal()
+ dlg.showModal();refreshWebMembers()
 }
 $('btn-new').onclick=()=>edit(true);$('btn-settings').onclick=()=>edit(false)
 $('cancel').onclick=()=>dlg.close()
 $('room-form').onsubmit=e=>{e.preventDefault();if(pendingIds.size)return;let ids=[...selected];if(!ids.length)return alert('请选择成员')
- let a=adding?fresh():r;a.ids=ids;a.title=$('name').value.trim()||(ids.length===1?names[ids[0]]:'新群聊')
+ let a=adding?fresh():r;a.ids=ids;a.webChoices=Object.fromEntries(ids.filter(i=>pickerChoices[i]).map(i=>[i,pickerChoices[i]]));a.title=$('name').value.trim()||(ids.length===1?names[ids[0]]:'新群聊')
  if(adding){starOnly=false;rooms.unshift(a)};dlg.close();$('search').value='';openRoom(a);save()}
 $('del').onclick=()=>{if(confirm('永久删除这个聊天及其消息？')){rooms=rooms.filter(a=>a!==r);if(!rooms.length)rooms.push(fresh());dlg.close();openRoom(rooms[0]);save()}}
 let pos=0
@@ -943,7 +944,7 @@ function accountList(){
 let selected=new Set(),tab=12
 const pendingIds=new Set(),verified=new Set()
 function switchTab(id){
- tab=id;pickerWeb=false
+ tab=id;pickerWeb=id>=11&&webIds.includes(id===11?807:806)&&![...selected].some(i=>i<800&&provider(i)===id)
  $('providers').replaceChildren()
  for(let [i,title] of [[12,'Gemini'],[11,'GPT'],[0,'Ollama'],[3,'OpenCode'],[4,'API'],[5,'角色'],[6,'网页'],[7,'视频']]){
  let b=make($('providers'),id===i?'on':'',title,'button');b.type='button';b.onclick=()=>switchTab(i)}
@@ -965,7 +966,13 @@ function renderPicker(){
  if(tab>=11)webPicker()
  const ids=tab===7?[H3]:tab>=11&&pickerWeb?webIds.filter(i=>i===(tab===11?807:806)):tab===6?[...webIds]:tab===5?roleRows.map((_,j)=>100000+j):tab===4?custom.filter(x=>!x.deleted).map(x=>x.id):tab<11?(tab===0?[...localIds]:[3,4,5,6,7,8,9]):f==='default'?[tab]:variants.flatMap((v,j)=>v.provider===tab&&v.family===f&&v.mode===mode?[j+13]:[])
  if(tab===0)button($('members'),'下载与管理 Ollama 模型',libraryPage,'secondary')
- if(tab===6&&!ids.length)make($('members'),'','请在左栏网页中登录并启用服务')
+ if(tab===6){
+  $('purpose-note').textContent='勾选后可选择网页模型。已登录请关闭专用窗口，再点「重新同步」。'
+  for(const n of [6,7]){
+   const row=make($('members'),'web-options');row.style.gridColumn='1 / -1'
+   webConnectActions(n,row)
+  }
+ }
  if(tab===5&&!ids.length)make($('members'),'','先在左侧团队中创建角色')
  if(tab===4&&!ids.length)make($('members'),'','请在通讯录 → 新的朋友中添加 API')
  const rank=['Low','Medium','High','Xhigh','XHigh','Max','Ultra','Persistent']
@@ -976,6 +983,7 @@ function renderPicker(){
  avatar(i,l);let n=make(l,'member-name',v?v.level:names[i],'span')
  el('small',n,pendingIds.has(i)?'正在连接…':i===H3?'本地视频 · @H3':v?v.family+' · '+mode:isLocal(i)?'Ollama · 本地':i<10?'OpenCode · 云端':i>=800&&i<808?'网页':i>=100000?'角色':i>=1000?'自定义 API':'账号默认')
  make(l,'check-mark','','span')
+ if((i===806||i===807)&&selected.has(i))webMemberSettings(i)
  c.onchange=async()=>{
  if(!c.checked){selected.delete(i);renderPicker();return}
  let p=provider(i),session=selected
