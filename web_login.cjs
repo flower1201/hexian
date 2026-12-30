@@ -1,25 +1,38 @@
 'use strict'
 const path=require('node:path')
-const {chromium}=require('playwright-core')
-async function login(){
- const [dir,site]=process.argv.slice(2)
- const gpt=site==='8'
- const home=gpt?'https://chatgpt.com/':'https://gemini.google.com/app'
- const origin=new URL(home).origin
- const bridge=require(gpt?'./chatgpt_web.cjs':'./gemini_web.cjs')
- const ctx=await chromium.launchPersistentContext(dir,{channel:'msedge',headless:false,viewport:null,args:['--disable-background-mode']})
- try{
-  const p=ctx.pages()[0]||await ctx.newPage()
-  await p.goto(home,{waitUntil:'domcontentloaded',timeout:45000}).catch(()=>{})
-  // Authentication is manual. Only watch for the signed-in chat interface.
-  let since=0
-  while(!p.isClosed()){
-   await p.waitForTimeout(1000)
-   if(new URL(p.url()).origin!==origin||ctx.pages().some(other=>other!==p&&other.url()!=='about:blank')){since=0;continue}
-   if(!await bridge.signedIn(p).catch(()=>false)){since=0;continue}
-   if(!since)since=Date.now()
-   if(Date.now()-since>2500)return
-  }
- }finally{await ctx.close().catch(()=>{})}
+const fs=require('node:fs')
+const {spawn}=require('node:child_process')
+
+function edgePath(){
+ for(const base of [process.env['ProgramFiles(x86)'],process.env.ProgramFiles,process.env.LOCALAPPDATA]){
+  if(!base)continue
+  const exe=path.join(base,'Microsoft','Edge','Application','msedge.exe')
+  if(fs.existsSync(exe))return exe
+ }
+ throw Error('找不到 Microsoft Edge，请先安装或更新 Edge。')
 }
-login().catch(()=>{process.exitCode=1})
+
+// Only the user interacts with the browser during sign-in. Wait for it to
+// release the dedicated profile before the server runs its separate check.
+async function login(dir,url){
+ if(!path.isAbsolute(dir)||new URL(url).protocol!=='https:')throw Error('登录配置无效')
+ const exe=edgePath()
+ fs.mkdirSync(dir,{recursive:true})
+ return new Promise((resolve,reject)=>{
+  const child=spawn(exe,['--user-data-dir='+dir,'--no-first-run','--disable-background-mode','--new-window',url],{stdio:'ignore'})
+  child.once('error',()=>reject(Error('无法启动 Edge，请检查浏览器安装。')))
+  child.once('exit',code=>{
+   if(code===0)resolve({ok:true})
+   else reject(Error('请关闭合弦专用 Edge 窗口，再点「重新同步」。'))
+  })
+ })
+}
+module.exports=login
+if(require.main===module){
+ const [dir,site]=process.argv.slice(2)
+ const url={'7':'https://gemini.google.com/app','8':'https://chatgpt.com/'}[site]
+ login(dir,url).then(result=>console.log(JSON.stringify(result))).catch(e=>{
+  console.log(JSON.stringify({error:e.message}))
+  process.exitCode=1
+ })
+}

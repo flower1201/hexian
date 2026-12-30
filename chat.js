@@ -574,7 +574,7 @@ function loadWeb(ids){
  modelIds.push(...webIds)
 }
 function webPage(){
- let p=workspace('网页账号 · 实验功能','Gemini 与 GPT 完成专用窗口登录后自动检查并启用。其他网站登录后请关闭窗口，再点启用。使用网页成员会将近期群聊内容发给对应网站。')
+ let p=workspace('网页账号 · 实验功能','Gemini 与 GPT 登录后请关闭专用 Edge 窗口，合弦会自动检查连接。其他网站登录后请关闭窗口，再点启用。使用网页成员会将近期群聊内容发给对应网站。')
  const list=make(p,'web-list')
  websites.forEach(([name,url],index)=>{
  let row=make(list,'st-head');make(row,'',name,'strong')

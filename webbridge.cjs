@@ -84,20 +84,11 @@ async function main(){
  const login=['login','manual','switch'].includes(op)
  const payload=login?{}:JSON.parse(fs.readFileSync(0,'utf8'))
  const dir=path.join(process.env.LOCALAPPDATA,process.env.HEXIAN_WEB_ROOT||'Hexian','WebProfiles',String(n))
- const context=await chromium.launchPersistentContext(dir,{channel:'msedge',headless:n>=6&&!login,viewport:null})
+ if(login)return require('./web_login.cjs')(dir,url)
+ const context=await chromium.launchPersistentContext(dir,{channel:'msedge',headless:n>=6,viewport:null})
  try{
-  const closed=new Promise(resolve=>context.once('close',resolve))
   const p=context.pages()[0]||await context.newPage()
   const response=await p.goto(url,{waitUntil:'domcontentloaded',timeout:35000})
-  if(login){
-   if(n>=6&&op==='login'){
-    for(let i=0;i<580&&!p.isClosed();i++){
-     if(await signedIn(p,n).catch(()=>false)){await p.waitForTimeout(1200);return {ok:true}}
-     await new Promise(resolve=>setTimeout(resolve,1000))
-    }
-   }else await closed
-   return {ok:true}
-  }
   if(response?.status()===403)throw Error('网站返回 403，请使用独立登录窗口完成验证')
   if(n>=6){
    let ok=false

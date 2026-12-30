@@ -63,7 +63,7 @@ function webAccount(n,shortcut=false,initial=''){
  const id=n+800
  if(shortcut&&webIds.includes(id))return directWeb(n)
  const oldRoom=r
- const p=workspace(webName(n)+' 网页账号','首次登录在专用 Edge 窗口完成。换号或独立登录时，请确认目标账号后手动关闭专用窗口。')
+ const p=workspace(webName(n)+' 网页账号','请在普通 Edge 专用窗口中手动登录。看到聊天页面后，请关闭该专用窗口，合弦会自动检查连接。')
  const note=make(p,'hx-status')
  const buttons=make(p,'hx-line')
  const info=make(p,'st-note')

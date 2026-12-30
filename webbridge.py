@@ -86,7 +86,7 @@ def manage(d):
             if op=='disable':
                 status[idx]={'note':'已停用'}
             else:
-                status[idx]={'busy':True,'note':'请在专用窗口完成登录' if op!='sync' else '正在同步…'}
+                status[idx]={'busy':True,'note':'请手动登录，进入聊天页后关闭专用窗口' if op!='sync' else '正在同步…'}
                 threading.Thread(target=sync,args=(idx,op),daemon=True).start()
             return snapshot()
         p=active.get(idx)
