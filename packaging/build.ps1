@@ -21,6 +21,6 @@ try {
     $manifest | Set-Content build\uninstall-files.nsh -Encoding UTF8
     & $MakeNSIS /V2 packaging\setup.nsi
     if ($LASTEXITCODE) {throw 'NSIS failed'}
-    $file=Get-Item release\Hexian-Setup-0.2.0-Windows-x64.exe
+    $file=Get-Item release\Hexian-Setup-0.2.1-Windows-x64.exe
     (Get-FileHash $file.FullName -Algorithm SHA256).Hash.ToLower()+'  '+$file.Name | Set-Content release\SHA256SUMS.txt -Encoding ascii
 } finally { Pop-Location }

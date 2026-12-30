@@ -1,1 +1,1 @@
-{"name":"hexian","private":true,"version":"0.2.0","scripts":{"icons":"node brand.cjs"},"dependencies":{"playwright-core":"1.66.1"}}
+{"name":"hexian","private":true,"version":"0.2.1","scripts":{"icons":"node brand.cjs"},"dependencies":{"playwright-core":"1.66.1"}}

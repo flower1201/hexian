@@ -22,3 +22,4 @@
 #composer.in-task .task-target{display:block;min-width:0;max-width:70%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer;color:var(--green);background:var(--field);border:0;font-size:13px;padding:6px 12px;border-radius:6px}
 #composer.in-task #roster{bottom:100%}
 .run-approve pre{white-space:pre-wrap;word-break:break-word}
+#sidebar .conv-line .run-badge{flex:none;font-size:11px;line-height:18px;color:var(--green);background:color-mix(in srgb,var(--green) 11%,transparent);padding:0 6px;border-radius:5px;margin-left:5px}

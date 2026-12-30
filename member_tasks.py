@@ -3,6 +3,7 @@ import paths
 from pathlib import Path
 import difflib,json,os,secrets,subprocess as sp,tempfile,threading,time,re,shutil
 lock=threading.RLock()
+mutation=threading.Lock()
 runs={}
 modes=('read-only','workspace-write','danger-full-access')
 def folder(title='选择 Task 项目文件夹'):
@@ -57,7 +58,10 @@ class Run:
         cmd=d.get('command','')
         if not isinstance(cmd,str) or not cmd.strip() or len(cmd)>6000 or any(ord(c)<32 and c not in '\n\t' for c in cmd) or re.search('[\u202a-\u202e\u2066-\u2069]',cmd):raise ValueError('无效的 PowerShell 命令')
         self.approve('在当前 Windows 账号下执行以下命令，可能影响工作区之外的电脑文件与应用。输出将返回此成员。',cmd)
-        self.check()
+        with mutation:
+            self.check()
+            return self.run_command(cmd)
+    def run_command(self,cmd):
         exe=Path(os.environ['SystemRoot'])/'System32/WindowsPowerShell/v1.0/powershell.exe'
         env={k:v for k,v in os.environ.items() if not re.search('TOKEN|SECRET|PASSWORD|API_KEY',k,re.I)}
         with tempfile.TemporaryFile() as out:
@@ -95,7 +99,10 @@ class Run:
             return {'content':data[start:start+5000],'length':len(data),'offset':start}
         if self.mode=='read-only':raise Halt('只读模式已阻止文件修改。')
         if action=='mkdir':
-            self.approve('创建文件夹',str(p));self.safe(str(p)).mkdir(parents=True,exist_ok=True)
+            self.approve('创建文件夹',str(p))
+            with mutation:
+                self.check()
+                self.safe(str(p)).mkdir(parents=True,exist_ok=True)
             self.files.add(str(p));self.log.append('创建目录 '+str(p));return 'ok'
         if p.exists() and (not p.is_file() or p.stat().st_size>1000000):raise ValueError('仅能编辑 1 MB 内的文本文件')
         old=p.read_bytes() if p.exists() else None
@@ -113,6 +120,10 @@ class Run:
         data=new.encode('utf-8-sig' if old and old.startswith(b'\xef\xbb\xbf') else 'utf8')
         diff='\n'.join(difflib.unified_diff(source.splitlines(keepends=True),new.splitlines(keepends=True),fromfile='原文件',tofile='拟写入'))
         self.approve(('修改' if old is not None else '新建')+' UTF-8 文件',str(p)+'\n'+diff)
+        # Serialize only the approved mutation, including its stale-content check.
+        with mutation:
+            return self.commit_file(p,old,data)
+    def commit_file(self,p,old,data):
         self.check()
         if self.safe(str(p))!=p or (p.read_bytes() if p.exists() else None)!=old:raise Halt('文件已被外部修改，未覆盖。')
         if old is not None:
@@ -177,7 +188,6 @@ def handle(token,d,db,ask):
     if op=='folder':return folder()
     with lock:
         if op=='start':
-            if any(not x.done and not x.stop and time.monotonic()-x.last<100 for x in runs.values()):return {'error':'已有任务正在执行'}
             for k in list(runs):
                 if time.monotonic()-runs[k].last>300:runs.pop(k)
             path=Path(d.get('cwd','').strip());mode=d.get('mode');text=d.get('text','').strip()
@@ -186,7 +196,10 @@ def handle(token,d,db,ask):
             if mode=='danger-full-access' and d.get('confirmed') is not True:return {'error':'完全访问需要单独确认'}
             i=d.get('member');room=d.get('room')
             if type(i)!=int or i==10 or not room or not any(x.get('taskId')==room and i in x['ids'] for x in json.loads(db.read_bytes())):return {'error':'请重新选择当前群里的执行成员'}
+            if any(x.room==room and x.member==i and not x.done and not x.stop and time.monotonic()-x.last<100 for x in runs.values()):
+                return {'error':'此成员已在当前对话中执行任务'}
             run=Run(token,path.resolve(),mode,text,i,ask)
+            run.room=room
             runs[run.id]=run;threading.Thread(target=run.run,daemon=True).start()
             return run.state()
         run=runs.get(d.get('id'))
