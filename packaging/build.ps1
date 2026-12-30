@@ -13,6 +13,13 @@ try {
     New-Item -ItemType Directory "$app\bin" | Out-Null
     if ((Get-AuthenticodeSignature tools-local\node.exe).Status -ne 'Valid') {throw 'Missing signed Node.js runtime in tools-local'}
     Copy-Item tools-local\node.exe,tools-local\Node-LICENSE.txt "$app\bin"
+    $oc='tools-local\oc\node_modules\opencode-windows-x64\bin\opencode.exe'
+    if (!(Test-Path $oc)) {
+        npm install --prefix tools-local/oc --ignore-scripts --no-audit --no-fund --save-exact opencode-windows-x64@1.19.6
+        if ($LASTEXITCODE) {throw 'OpenCode install failed'}
+    }
+    if ((Get-FileHash $oc -Algorithm SHA256).Hash -ne '9A735720499BFAED8FC62DB6F45123AEBFF929F33AF885038068E8068DA51CF5') {throw 'Unexpected OpenCode binary'}
+    Copy-Item $oc,OpenCode-LICENSE.txt "$app\bin"
     $licenses=New-Item -ItemType Directory "$app\licenses" -Force
     Get-ChildItem .venv\Lib\site-packages -Directory -Filter '*.dist-info' | Where-Object { $_.Name -match '^(requests|certifi|urllib3|charset_normalizer|idna|lxml|psutil)-' } | ForEach-Object {
         $dest=New-Item -ItemType Directory (Join-Path $licenses.FullName $_.BaseName) -Force
@@ -30,6 +37,6 @@ try {
     $manifest | Set-Content build\uninstall-files.nsh -Encoding UTF8
     & $MakeNSIS /V2 packaging\setup.nsi
     if ($LASTEXITCODE) {throw 'NSIS failed'}
-    $file=Get-Item release\Hexian-Setup-0.4.0-Windows-x64.exe
+    $file=Get-Item release\Hexian-Setup-0.5.0-Windows-x64.exe
     (Get-FileHash $file.FullName -Algorithm SHA256).Hash.ToLower()+'  '+$file.Name | Set-Content release\SHA256SUMS.txt -Encoding ascii
 } finally { Pop-Location }

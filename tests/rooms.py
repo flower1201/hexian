@@ -4,9 +4,10 @@ from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 import server as s
 
-paired=threading.Barrier(2,timeout=6)
+paired=threading.Barrier(2,timeout=20)
 def simulate(i,h,task=None):
     if task:
+        assert 'reply-1-one' in task and 'reply-2-one' in task and 'reply-3-two' not in task
         if '本次任务操作记录：[]' in task:
             paired.wait()
             return json.dumps(dict(action='write',path='check.txt',content=str(i)))

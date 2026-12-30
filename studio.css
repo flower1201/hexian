@@ -89,3 +89,9 @@
 .gweb-select select:disabled{opacity:.6}
 
 .gweb-select select[hidden]{display:none}
+
+.task-context{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;font-size:12px;cursor:pointer}
+.task-context input[type=checkbox]{width:14px;height:14px;accent-color:#079968;margin:0}
+.task-selectors select{min-width:0;flex:1}
+.task-discuss{font-size:12px;margin-top:6px;color:#099969;background:none;border:none;padding:2px;cursor:pointer}
+.task-discuss:hover{text-decoration:underline}

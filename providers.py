@@ -21,7 +21,7 @@ def public(rows):
     return [{k:v for k,v in x.items() if k!='secret'}|{'hasKey':bool(x.get('secret'))} for x in rows]
 class NoRedirect(req.HTTPRedirectHandler):
     def redirect_request(self,*args):return None
-def request(x,history=None,listing=False,role='',agent=False):
+def request(x,history=None,listing=False,role='',agent=False,tools=None):
     root=x['url']
     key=crypt(x['secret'],False) if x.get('secret') else ''
     headers={'Content-Type':'application/json','Accept':'application/json'}
@@ -30,7 +30,9 @@ def request(x,history=None,listing=False,role='',agent=False):
     if not listing:
         messages=[{'role':'user','content':'Reply OK only.'}] if history is None else [{'role':'system','content':role+'你是群聊成员 '+x['name']+'。只代表自己回答最后的问题。'},{'role':'user','content':json.dumps(history[-24:],ensure_ascii=False)[-12000:]}]
         if agent:messages=[{'role':'user','content':role}]
-        body=json.dumps(dict(model=x['model'],messages=messages,stream=False)).encode()
+        payload=dict(model=x['model'],messages=messages,stream=False)
+        if tools:payload.update(messages=history,tools=tools,parallel_tool_calls=False)
+        body=json.dumps(payload).encode()
     url=root+('/models' if listing else '/chat/completions')
     try:
         handlers=[NoRedirect()]
@@ -46,6 +48,7 @@ def request(x,history=None,listing=False,role='',agent=False):
         with req.build_opener(*handlers).open(req.Request(url,data=body,headers=headers),timeout=30 if history is None else 180) as res:
             data=json.loads(res.read(8000000))
         if listing:return [v['id'] for v in data['data'] if isinstance(v.get('id'),str)][:1000]
+        if tools:return data['choices'][0]['message']
         text=data['choices'][0]['message']['content']
         if not isinstance(text,str) or not text.strip():raise KeyError()
         return text.strip()
@@ -104,7 +107,7 @@ def handle(d):
     if op=='models':return {'models':request(x,listing=True)}
     request(x)
     return {'ok':True}
-def ask(i,h,role='',agent=False):
+def ask(i,h,role='',agent=False,tools=None):
     with lock:x=next((x for x in load() if x['id']==i and not x.get('deleted')),None)
     if not x:raise ValueError('此 API 配置已移除，请在群设置中移除该成员')
-    return request(x,h,role=role,agent=agent)
+    return request(x,h,role=role,agent=agent,tools=tools)

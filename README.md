@@ -59,6 +59,8 @@
 
 ## 从讨论到执行
 
+新版 Task 默认使用 [OpenCode](https://github.com/anomalyco/opencode)（[MIT 许可](OpenCode-LICENSE.txt)）。每位被点名的成员独立执行。勾选「带入群聊」可以分享近期讨论，完成后点「带回群聊讨论」把结果放进草稿。详见 [引擎配置与兼容性](docs/guide.md#opencode-任务引擎)。
+
 在 Chat 里讨论天气卡片的文案，确定标题后切到 **Task**，选择项目目录和「工作区可写」，发送「@GPT 只改标题，保留其他内容」。审批卡会列出目标文件和拟议改动，核对后点「允许一次」或「拒绝」。
 
 ![天气小组件的任务审批卡，展示 WeatherCard.tsx 标题修改前后的差异](docs/screenshots/task.png)
