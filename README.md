@@ -10,6 +10,14 @@ Windows 本地多模型群聊工作台。可以让多位模型独立回答同一
 
 安装到当前用户目录，内置 Python 和 playwright-core。打开桌面「合弦 Hexian」创建本地账号，默认使用 Edge，服务监听 127.0.0.1:18907。关闭窗口后可在开始菜单点击「停止合弦服务」。账号、群聊、模型配置位于 %LOCALAPPDATA%\Hexian\Data，卸载保留该目录。安装版不会自动迁移旧版数据。模型客户端和 Node.js 按需另装。
 
+**使用本地 Qwen 或 DeepSeek**　请先[下载并启动 Ollama（Windows 官方版）](https://ollama.com/download/windows)，再打开 PowerShell，按需运行下方对应的命令。只使用云端模型可跳过这一步。
+
+```powershell
+ollama pull qwen2.5:3b-instruct
+ollama pull qwen2.5:7b-instruct
+ollama pull deepseek-r1:14b
+```
+
 ## 源码启动
 
 需要 Windows、Python 3.12 和 Microsoft Edge。在项目目录打开 PowerShell，运行以下命令。
