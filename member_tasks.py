@@ -5,11 +5,11 @@ import difflib,json,os,secrets,subprocess as sp,tempfile,threading,time,re,shuti
 lock=threading.RLock()
 runs={}
 modes=('read-only','workspace-write','danger-full-access')
-def folder():
+def folder(title='选择 Task 项目文件夹'):
     import tkinter as tk
     from tkinter.filedialog import askdirectory
     w=tk.Tk();w.withdraw();w.attributes('-topmost',True)
-    try:return {'path':askdirectory(parent=w,mustexist=True,title='选择 Task 项目文件夹') or ''}
+    try:return {'path':askdirectory(parent=w,mustexist=True,title=title) or ''}
     finally:w.destroy()
 def parse(text):
     text=re.sub(r'<think>.*?</think>','',text,flags=re.S).strip()

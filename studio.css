@@ -44,3 +44,22 @@
 
 .rail-tip{position:fixed;z-index:9999;pointer-events:none;background:#242629;color:#fff;border:1px solid #ffffff24;box-shadow:0 3px 12px #0002;padding:6px 10px;border-radius:6px;font:13px/1.4 "Microsoft YaHei UI",sans-serif;white-space:nowrap}
 .rail-tip[hidden]{display:none}
+.hx-line,.hx-pair{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:13px}
+.hx-line{justify-content:space-between;padding:9px 0}
+.hx-pair .st-row{flex:1 1 180px;margin:0;min-width:0}
+.hx-list{max-height:152px;overflow:auto}
+.hx-list .hx-line{border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.hx-line small{display:block;opacity:.65;margin-top:3px}
+.hx-status{margin:12px 0;padding:12px;border-radius:9px;background:var(--field);font-size:14px;overflow-wrap:anywhere}
+.hx-progress{width:100%;accent-color:#079965}
+.studio-box .st-note{overflow-wrap:anywhere;margin:10px 0}
+.hx-destination{display:flex;align-items:end;gap:10px;margin-bottom:10px}
+.hx-destination .st-row{flex:1;min-width:0;margin:0}
+.hx-destination button{height:40px}
+.studio-box .hx-installed{margin:0}
+.hx-installed .hx-status{margin:5px 0;padding:10px 12px}
+.hx-library .st-row{margin:9px 0;gap:4px}
+.hx-library .hx-destination .st-row{margin:0}
+.hx-library .st-note{margin:6px 0}
+.hx-library .st-row :is(input,select){padding:9px 10px}
+.hx-library .st-primary{position:sticky;bottom:0}

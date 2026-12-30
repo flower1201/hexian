@@ -29,3 +29,5 @@ __pycache__/
 /release/
 /tools-local/
 *.spec
+/cli-settings.json
+/ollama-library.json

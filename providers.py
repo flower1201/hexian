@@ -83,6 +83,7 @@ def handle(d):
                 else:rows.append(x)
             elif op not in ('models','test'):raise ValueError('未知操作')
         if op in ('save','delete','batch'):
+            if len(rows)>49000:raise ValueError('API 模型数量已达上限')
             tmp=DB.with_suffix('.tmp')
             tmp.write_text(json.dumps(rows,ensure_ascii=False),encoding='utf8');tmp.replace(DB)
             return {'items':public(rows),'ids':ids if op=='batch' else []}

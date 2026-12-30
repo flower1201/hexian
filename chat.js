@@ -22,8 +22,8 @@ function mentions(){return r.ids.filter(i=>input.value.toLowerCase().match(/@[a-
 function resize(){taskLabel();syncSelected();input.style.height='auto';input.style.height=Math.min(160,input.scrollHeight)+'px';send.disabled=!busy&&!input.value.trim()
  for(let c of $('group-tools').children)c.classList.toggle('picked',input.value.split(/\s+/).includes(c.title))}
 function draw(){refreshTask();
- sidebar();$('room-name').textContent=r.title+(innerWidth<=600&&r.ids.some(i=>i>=3)?' · 含云端':'');$('room-count').textContent=' ('+r.ids.length+')'
- $('room-from').textContent=r.ids.some(i=>i>=3)?'含云端成员 · 发言时共享最近聊天记录':'本地 · Ollama'
+ sidebar();$('room-name').textContent=r.title+(innerWidth<=600&&r.ids.some(i=>!isLocal(i))?' · 含云端':'');$('room-count').textContent=' ('+r.ids.length+')'
+ $('room-from').textContent=!r.ids.length?'请先添加群成员或下载 Ollama 模型':r.ids.some(i=>!isLocal(i))?'含云端成员 · 发言时共享最近聊天记录':'本地 · Ollama'
  $('room-icon').replaceChildren();stack($('room-icon'),r)
  let tools=$('group-tools');tools.replaceChildren()
  for(let i of [...r.ids,10]){
@@ -63,7 +63,7 @@ $('done').onclick=()=>$('prefs').close()
 function edit(add){
  $('apply').disabled=false;adding=add;let a=add?fresh():r
  $('dlg-title').textContent=add?'新建聊天':'群设置';$('name').value=add?'':a.title;$('del').hidden=add;$('apply').textContent=add?'创建':'完成'
- selected=new Set(a.ids);pendingIds.clear();verified.clear();switchTab(12)
+ selected=new Set(a.ids.filter(i=>!isLocal(i)||localIds.includes(i)));pendingIds.clear();verified.clear();switchTab(12)
  dlg.showModal()
 }
 $('btn-new').onclick=()=>edit(true);$('btn-settings').onclick=()=>edit(false)
@@ -93,7 +93,7 @@ function syncRoster(){
  grid.replaceChildren()
  let q=filterBox.value.toLowerCase().trim().split(/\s+/)
  r.ids.forEach((i,j)=>{
- let brand=i>=800&&i<806?'网页':i>=100000?'角色':i>=1000?'API':provider(i)===11?'GPT':provider(i)===12?'Gemini':i<3?'Ollama':'OpenCode'
+ let brand=i>=800&&i<806?'网页':i>=100000?'角色':isLocal(i)?'Ollama':i>=1000?'API':provider(i)===11?'GPT':provider(i)===12?'Gemini':i<3?'Ollama':'OpenCode'
  let key=(brand+' '+names[i]+' @'+short[i]).toLowerCase()
  if(!q.every(t=>key.includes(t)))return
  let b=make(grid,'','','button');b.title='@'+short[i];avatar(i,b);make(b,'',names[i],'span')
@@ -151,6 +151,7 @@ async function parallelAnswers(ids,h){
 }
 send.onclick=async()=>{
  if(taskRun){taskRun.stopping=true;$('status').textContent='正在停止…';return}
+ if(!busy&&!r.ids.length)return edit(false)
  if(!busy&&taskActive()){if(input.value.trim())await runInlineTask(input.value.trim());return}
  if(busy){stop=true;if(mode.selectedIndex){batch?.abort();return}$('status').textContent='当前成员完成后停止';return}
  let t=input.value.trim(),ids=mentions();if(!ids.length)ids=r.ids
@@ -222,7 +223,7 @@ manage.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" st
 const entries=make(book,'entries')
 const stars=new Set(JSON.parse(localStorage.getItem('stc.contactStars')||'[]'))
 const modelIds=short.flatMap((n,i)=>n?[i]:[]).sort((a,b)=>names[a].localeCompare(names[b],'en',{numeric:true}))
-const platform=i=>i>=800&&i<806?'网页':i>=100000?'角色':i>=1000?'API':provider(i)===12?'Gemini':provider(i)===11?'GPT':i<3?'Ollama':'OpenCode'
+const platform=i=>i>=800&&i<806?'网页':i>=100000?'角色':isLocal(i)?'Ollama':i>=1000?'API':provider(i)===12?'Gemini':provider(i)===11?'GPT':i<3?'Ollama':'OpenCode'
 const opened=new Set(['联系人'])
 let current=null
 function leaveDirectory(){
@@ -266,7 +267,7 @@ function renderBook(){
  }
  let models=modelIds.filter(i=>[names[i],short[i],platform(i),variant(i)?.model].join(' ').toLowerCase().includes(q))
  let groups=rooms.filter(a=>a.ids.length>1&&a.title.toLowerCase().includes(q))
- if(!q){let b=make(entries,'book-head','新的朋友','button');b.onclick=()=>providersPage()}
+ if(!q){let b=make(entries,'book-head','新的朋友','button');b.onclick=()=>providersPage();button(entries,'Ollama 模型库',libraryPage,'book-head')}
  section('群聊',groups)
  if(!q)for(let k of ['Gemini','GPT','Ollama','OpenCode','API','角色','网页'])section(k,models.filter(i=>platform(i)===k))
  section('联系人',models,true)
@@ -306,7 +307,7 @@ function profile(item){
  jump(a)
  }
  const create=make(card,'book-action',group?'群设置':'发起群聊','button')
- create.onclick=()=>{if(busy)return;if(group){jump(item);edit(false)}else{leaveDirectory();root.classList.add('mobile-chat');edit(true);selected=new Set([item]);switchTab(item>=800&&item<806?6:item>=100000?5:item>=1000?4:item<3?0:item<10?3:provider(item))}}
+ create.onclick=()=>{if(busy)return;if(group){jump(item);edit(false)}else{leaveDirectory();root.classList.add('mobile-chat');edit(true);selected=new Set([item]);switchTab(item>=800&&item<806?6:item>=100000?5:isLocal(item)?0:item>=1000?4:item<3?0:item<10?3:provider(item))}}
 }
 manage.onclick=()=>{
  current=null;renderBook();let p=panel();make(p,'','通讯录管理','h2')
@@ -445,7 +446,7 @@ function rolePage(){
  const p=workspace('角色与团队','每位角色独立发言。选择的模型将分别处理每位角色的请求，按实际调用消耗额度。')
  let model=field(p,'团队使用的模型','select')
  for(let i of modelIds.filter(i=>i<100000))model.add(new Option(names[i],i))
- model.value='2'
+ if(localIds.includes(2))model.value='2'
  let chosen=new Map(),title='我的团队'
  const row=make(p,'st-buttons'),bucket=make(p,'st-picked')
  function paint(){
@@ -701,6 +702,7 @@ function skyPage(){
 }
 const menuButton=rail.lastElementChild
 Object.assign(icons,{
+ library:'<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14a8 3 0 0 0 16 0V5M4 12a8 3 0 0 0 16 0"/>',
  globe:'<circle cx="12" cy="12" r="9.3"/><ellipse cx="12" cy="12" rx="4.2" ry="9.3"/><path d="M2.7 12h18.6"/>',
  team:'<circle cx="9" cy="8" r="3.6"/><path d="M2 20v-1a7 5 0 0 1 14 0v1M15 4.6a3.6 3.6 0 0 1 0 6.8M17 14.4c3 .6 5 2.3 5 4.6v1"/>',
  parachute:'<path d="M2 11a10 9 0 0 1 20 0q-2.5-2.5-5 0-5-3-10 0-2.5-2.5-5 0Zm5 0Q7 5 12 2q5 3 5 9M2 11l9 8m11-8-9 8M7 11l4 8m6-8-4 8"/><rect x="10" y="19" width="4" height="3" rx=".7"/>',
@@ -731,13 +733,11 @@ function side(label,title,fn,cls=''){
 }
 for(let i of [11,12]){
  let b=side('',i===11?'登录 OpenAI':'登录 Gemini',async()=>{
- let p=workspace(i===11?'登录 OpenAI':'登录 Gemini','通过官方客户端进行浏览器授权。已登录的账号会自动复用。')
- let status=make(p,'st-note')
- let yes=await connect(i,status,true,()=>studioBox.open&&p.isConnected)
- b.classList.toggle('ready',yes)
+ await loginPage(i,b)
  })
  avatar(i,b)
 }
+side('library','Ollama 模型库',libraryPage)
 side('globe','网页版与 API',webPage)
 side('team','角色与团队',rolePage)
 
@@ -763,8 +763,8 @@ async function gate(){
  let res=await api('signin',{op:state.new?'create':'login',user:user.value,password:password.value})
  if(!res.token){info.textContent=res.error;return}
  sessionKey=res.token;password.value=again.value=''
- let [web,services,roles,history]=await Promise.all([api('web',{op:'list'}),api('providers',{op:'list'}),api('roles',{}),api('rooms')])
- loadWeb(web.ids);installProviders(services.items);registerRoles(roles.roles);rooms=history.length?history:[fresh()]
+ let [web,services,roles,history,local]=await Promise.all([api('web',{op:'list'}),api('providers',{op:'list'}),api('roles',{}),api('rooms'),api('ollama',{op:'list'})])
+ setLocal(local);loadWeb(web.ids);installProviders(services.items);registerRoles(roles.roles);rooms=history.length?history:[fresh()]
  openRoom(rooms[0]);login.remove();$('app').hidden=false;root.classList.remove('locked')
  if(['#contacts','#api'].includes(location.hash))showDirectory();if(location.hash==='#api')providersPage()
  }catch(e){info.textContent=e.message}finally{go.disabled=false}
@@ -775,7 +775,7 @@ gate()
 
 
 async function connect(i,info,start,active){
- const labels={ready:'已连接',waiting:'等待浏览器授权…',missing:'未找到官方客户端',offline:'未登录',failed:'检查失败',other:'Codex 当前使用 API 密钥'}
+ const labels={ready:'已连接',waiting:'等待浏览器授权…',missing:'找不到所需 CLI，请在左侧登录页设置程序路径',offline:'未登录',failed:'无法启动 CLI，请检查程序路径及目录权限',denied:'Windows 拒绝启动，请检查文件权限',timeout:'检查超时，请检查网络和代理',other:'Codex 当前使用 API 密钥'}
  info.textContent='检查登录状态…'
  try{for(let k=0;k<90;k++){
  let {state}=await api(start&&!k?'login':'account',{i})
@@ -818,7 +818,8 @@ function renderPicker(){
  $('member-sub').textContent='已选 '+selected.size+' 位'
  $('members').replaceChildren()
  $('apply').disabled=!!pendingIds.size||!selected.size
- const ids=tab===6?webIds:tab===5?roleRows.map((_,j)=>100000+j):tab===4?custom.filter(x=>!x.deleted).map(x=>x.id):tab<11?(tab===0?[0,1,2]:[3,4,5,6,7,8,9]):f==='default'?[tab]:variants.flatMap((v,j)=>v.provider===tab&&v.family===f&&v.mode===mode?[j+13]:[])
+ const ids=tab===6?webIds:tab===5?roleRows.map((_,j)=>100000+j):tab===4?custom.filter(x=>!x.deleted).map(x=>x.id):tab<11?(tab===0?[...localIds]:[3,4,5,6,7,8,9]):f==='default'?[tab]:variants.flatMap((v,j)=>v.provider===tab&&v.family===f&&v.mode===mode?[j+13]:[])
+ if(tab===0)button($('members'),'下载与管理 Ollama 模型',libraryPage,'secondary')
  if(tab===6&&!ids.length)make($('members'),'','请在左栏网页中登录并启用服务')
  if(tab===5&&!ids.length)make($('members'),'','先在左侧团队中创建角色')
  if(tab===4&&!ids.length)make($('members'),'','请在通讯录 → 新的朋友中添加 API')
@@ -828,7 +829,7 @@ function renderPicker(){
  let v=variant(i),l=make($('members'),'member','','label'),c=el('input',l,'')
  c.type='checkbox';c.dataset.id=i;c.checked=selected.has(i);c.disabled=pendingIds.has(i)
  avatar(i,l);let n=make(l,'member-name',v?v.level:names[i],'span')
- el('small',n,pendingIds.has(i)?'正在连接…':v?v.family+' · '+mode:i<3?'Ollama · 本地':i<10?'OpenCode · 云端':i>=800&&i<806?'网页':i>=100000?'角色':i>=1000?'自定义 API':'账号默认')
+ el('small',n,pendingIds.has(i)?'正在连接…':v?v.family+' · '+mode:isLocal(i)?'Ollama · 本地':i<10?'OpenCode · 云端':i>=800&&i<806?'网页':i>=100000?'角色':i>=1000?'自定义 API':'账号默认')
  make(l,'check-mark','','span')
  c.onchange=async()=>{
  if(!c.checked){selected.delete(i);renderPicker();return}

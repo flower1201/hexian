@@ -10,7 +10,7 @@ url='http://'+host
 models=['deepseek-r1:14b','qwen2.5:7b-instruct','qwen2.5:3b-instruct','muse-ember-1.1-free','flint-v1.1-free','hy4-flash-free','iceman-free','nemotron-3.5-super-vl-free','mimo-v2.6-flash-free','big-pickle']
 lock=threading.Lock()
 db=data/'rooms.json'
-import accounts,providers,studio,webbridge,member_tasks
+import local_models,accounts,providers,studio,webbridge,member_tasks
 models.extend(['我','GPT','Gemini'])
 catalog={i:v for i,v in enumerate(json.loads(Path('catalog.json').read_bytes()),13)}
 models.extend(v['label'] for v in catalog.values())
@@ -23,6 +23,10 @@ def ask(i,h,task=None):
     if task:
         role=role.split('。请按角色回答')[0]+'\n'+task
     if 800<=i<806:return webbridge.ask(i,h,role,agent=bool(task))
+    if i<3 or 50000<=i<100000:
+        context=json.dumps(h[-24:],ensure_ascii=False)[-12000:]
+        system=role if task else role+'你在多人群聊中，只代表自己回答最后的问题，不执行操作。'
+        return local_models.chat(i,[dict(role='system',content=system),dict(role='user',content='只输出下一步 JSON' if task else context)],task)
     if i>=1000:return providers.ask(i,h,role,agent=bool(task))
     prompt=role+'你在多人群聊中，你是 '+models[i]+'。只代表自己说话，直接回答用户最后的问题。可以引用或纠正其他成员，避免重复。仅聊天，禁止使用工具、访问文件或执行操作。'
     context=json.dumps(h[-24:],ensure_ascii=False)[-12000:]
@@ -34,11 +38,6 @@ def ask(i,h,task=None):
         style='任务模式：以解决问题为目标，给出可执行的方案、关键步骤与验证方法。不要代替用户实际操作。' if v['mode']=='Task' else '对话模式：自然简洁地交流，直接回应问题。'
         return accounts.chat(v['provider'],prompt+('' if task else style)+'\n'+context,v)
     if i in (11,12):return accounts.chat(i,prompt+'\n'+context)
-    if i<3:
-        body=dict(model=models[i],stream=False,messages=[dict(role='system',content=prompt),dict(role='user',content=context)],options=dict(num_ctx=8192,num_predict=2048))
-        if task:body.update(format="json",think=False)
-        with urllib.request.urlopen('http://127.0.0.1:11434/api/chat',json.dumps(body).encode(),timeout=300) as r:
-            return json.load(r)['message']['content'].strip()
     exe=Path(os.environ.get('OPENCODE_CLI') or root.parent/'opencode/desktop/opencode-cli.exe')
     p=subprocess.run([exe,'run','--archived','--format','json','-m','opencode/'+models[i]],cwd='empty',input=prompt+'\n'+context,encoding='utf8',errors='replace',capture_output=True,timeout=180,creationflags=subprocess.CREATE_NO_WINDOW,env=dict(os.environ,OPENCODE_CONFIG_CONTENT='{"permission":{"*":"deny"}}'))
     out=[]
@@ -100,6 +99,15 @@ class Handler(BaseHTTPRequestHandler):
                 tmp.write_text(json.dumps(d,ensure_ascii=False),encoding='utf8')
                 tmp.replace(db)
             return self.reply(True)
+        if self.path in ('/cli','/ollama'):
+            try:
+                if self.path=='/ollama':return self.reply(local_models.handle(d))
+                with accounts.guard:
+                    result=accounts.configure(d)
+                    if d.get('op')=='save':accounts.verified.pop(d['i'],None)
+                return self.reply(result)
+            except ValueError as e:return self.reply({'error':str(e)[:200]})
+            except Exception:return self.reply({'error':'操作失败，请检查网络连接、路径或文件权限'})
         if self.path=='/providers':
             try:return self.reply(providers.handle(d))
             except ValueError as e:return self.reply({'error':str(e)[:120]})
@@ -107,7 +115,7 @@ class Handler(BaseHTTPRequestHandler):
         if self.path in ('/account','/login') and d.get('i') in (11,12):
             return self.reply({'state':accounts.state(d['i'],self.path=='/login')})
         def valid(i):
-            return type(i) is int and i!=10 and (0<=i<len(models) or 800<=i<806 or 1000<=i<1000+len(providers.load()) or 100000<=i<100000+len(studio.roles()))
+            return type(i) is int and i!=10 and (0<=i<len(models) or 800<=i<806 or 1000<=i<1000+len(providers.load()) or 50000<=i<50000+len(local_models.db["names"]) or 100000<=i<100000+len(studio.roles()))
         if self.path=='/roles':
             try:return self.reply(studio.create(d,valid) if d.get('members') else {'roles':studio.roles()})
             except ValueError as e:return self.reply({'error':str(e)})
