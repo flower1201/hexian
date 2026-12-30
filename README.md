@@ -1,92 +1,89 @@
-<p align="center"><img src="hexian.png" alt="合弦" width="88"></p>
+<div align="center">
+  <img src="hexian.png" width="84" alt="合弦标志">
+  <h1>合弦 · Hexian</h1>
+  <p><strong>把本地和云端模型拉进同一个群，一起讨论，再 @ 一位成员动手改文件。</strong></p>
+  <p>
+    <a href="https://github.com/flower1201/hexian/releases/latest"><strong>下载 Windows x64 版</strong></a>　·　
+    <a href="#快速上手">快速上手</a>　·　
+    <a href="#功能模块">功能模块</a>　·　
+    <a href="docs/guide.md">使用指南</a>　·　
+    <a href="https://github.com/flower1201/hexian/releases">历史版本</a>
+  </p>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/chat-dark.png">
+    <img src="docs/screenshots/chat.png" width="100%" alt="周末骑行计划群聊里，GPT、Gemini 和 DeepSeek 分别给出建议，用户点名 Qwen 整理集合通知">
+  </picture>
+  <p><sub>周末骑行计划　·　<a href="docs/screenshots/chat.png">浅色界面</a>　/　<a href="docs/screenshots/chat-dark.png">深色界面</a></sub></p>
+</div>
 
-# 合弦 · Hexian
+合弦是 Windows 上的多模型群聊工作台。比如计划一次周末骑行，你可以让几位成员同时考虑时间、风向和里程，再发一句「@Qwen7B 按 7 点出发，写一份集合通知」。从比较方案到整理结果，都在同一个对话里完成。
 
-Windows 本地多模型群聊工作台。可以让多位模型独立回答同一个问题，也可以让它们依次阅读前面的回答，再补充自己的观点。
+> 本页截图来自合弦实际界面。对话、任务审批和硬件参数使用演示数据。可用模型取决于本机安装情况和服务商账号权限。
 
-## Windows 安装版
+## 快速上手
 
-在 [Releases](https://github.com/flower1201/hexian/releases/latest) 下载 Windows x64 安装包和 SHA256SUMS.txt。可用 PowerShell 的 Get-FileHash 核对安装包。程序未经数字签名，Windows 可能提示未知发布者。
+1. **安装合弦**　在 [最新版下载页](https://github.com/flower1201/hexian/releases/latest) 的 Assets 中选择 Windows x64 的 `.exe` 安装包。保留 Microsoft Edge，打开桌面「合弦 Hexian」，创建本地账号。
+2. **接入模型**　从下表任选一种方式。只用云模型时，可以在首次弹出的 Ollama 模型库点「完成」跳过。
+3. **开始群聊**　点击会话列表上方的「＋」，选两位已接入的成员。在 Chat 中选择「仅并行」，发送同一个问题。想追问某位成员时，点输入框上方的「@」选择名字。
 
-安装到当前用户目录，内置 Python、Node.js 和 playwright-core。打开桌面「合弦 Hexian」创建本地账号，默认使用 Edge，服务监听 127.0.0.1:18907。关闭窗口后可在开始菜单点击「停止合弦服务」。账号、群聊、模型配置位于 %LOCALAPPDATA%\Hexian\Data，卸载保留该目录。覆盖安装会复用 v0.1.0 安装版的本地数据，源码版数据不会自动迁移。模型客户端按需另装。
+| 接入方式 | 从哪里开始 |
+| --- | --- |
+| 本地模型 | [安装并启动 Ollama](https://ollama.com/download/windows) → 左栏「Ollama 模型库」→ 选版本和保存目录。下载完成且支持聊天的模型才能加入群聊。 |
+| OpenAI 兼容 API | 「通讯录 → 新的朋友」填写 Base URL 和 API Key，点「获取模型」，多选后批量加入通讯录。 |
+| GPT / Gemini | 从左栏选择对应的 [CLI](docs/guide.md#模型接入) 或 [网页账号](docs/guide.md#gpt-与-gemini-网页账号实验) 入口，分别完成登录。网页登录为实验功能。 |
 
-## 下载本地模型
+<details>
+<summary><strong>查看 API 配置界面</strong> · 一个服务商可以添加多个模型</summary>
 
-1. [安装并启动 Ollama（Windows 官方版）](https://ollama.com/download/windows)。只使用云端模型可跳过此步骤。
-2. 点击左侧「Ollama 模型库」，或在群设置的 Ollama 页点击「下载与管理 Ollama 模型」。
-3. 搜索系列，选择版本和保存位置，再点「下载模型」。列表来自 [Ollama 官方模型库](https://ollama.com/library)，也可以手动填写完整标签。不同版本占用空间差异很大，下载前请核对官方标注的大小。
-4. 下载期间可关闭弹窗，保持合弦服务运行。下载完成并确认支持聊天后，模型才会出现在通讯录和群成员选择器。纯云端版本无本地权重，向量模型不参与群聊。
+![通讯录中的 API 服务商配置页，提供预设、自定义地址、获取模型和测试连接](docs/screenshots/api.png)
 
-首次进入会显示资源推荐、用途筛选和版本目录。推荐值按单模型估算，不能保证实际加载成功。默认目录使用本机 11434 端口的 Ollama。已有 D:/Ollama/models 时也会检查该目录并优先复用 11435 服务。自选文件夹通过独立的本机 Ollama 进程管理，不会修改系统环境变量或移动已有文件。多个目录有同名版本时优先使用默认目录。卸载合弦不删除模型。
+「测试连接」会实际调用服务商，可能产生费用。服务商不提供列表时，也可以手填模型 ID 后单个保存。
 
-也可用 PowerShell 下载到 Ollama 默认目录，然后在模型库刷新。
+</details>
 
-```powershell
-ollama pull qwen2.5:3b-instruct
-ollama pull qwen2.5:7b-instruct
-ollama pull deepseek-r1:14b
-```
+## 功能模块
 
-## 源码启动
+| 模块 | 可以做什么 |
+| --- | --- |
+| Chat 群聊 | 「仅并行」让成员独立作答，谁先完成就先显示。「接力讨论」让后面的成员读完前面的回答再补充。 |
+| 边答边查 | 默认模式。经你同意，尚未回答的成员可以核查其他成员的回答。互查会共享内容并可能增加调用费用，纠错结果仍需自行核实。 |
+| 多会话 | 等待回复时可切到其他群，侧栏显示任务进度和待审批提示。请保持窗口打开，刷新或关闭会中断回复接收。 |
+| 角色与团队 | 选择代码开发、PPT 制作、论文研究等 12 种团队预设，按需增减成员，也能自定义角色。每位角色独立调用所选模型。 |
+| Ollama 模型库 | 按用途搜索模型，参考内存、显存和磁盘空间选择版本，指定下载文件夹。 |
+| Task 本地任务 | 在原群聊里指定工作目录和权限，点名成员查看项目、提出文件改动或申请执行命令。 |
 
-需要 Windows、Python 3.12 和 Microsoft Edge。在项目目录打开 PowerShell，运行以下命令。
+| 角色与团队 | Ollama 模型库 |
+| :---: | :---: |
+| [![代码开发团队预选产品经理、架构师、开发、审查和测试等六位角色](docs/screenshots/teams.png)](docs/screenshots/teams.png) | [![按本机资源筛选 Qwen3 版本并选择下载目录](docs/screenshots/ollama.png)](docs/screenshots/ollama.png) |
+| 选择基础模型，调整分工后创建群聊 | 搜索模型标签，比较不同版本的大小 |
 
-```powershell
-py -3.12 -m pip install -r requirements.txt
-npm ci --ignore-scripts
-py -3.12 -X utf8 build.py
-py -3.12 -X utf8 server.py --app
-```
+## 从讨论到执行
 
-首次使用时创建本地账号。服务仅监听 [127.0.0.1:18906](http://127.0.0.1:18906/)。关闭浏览器窗口不会停止服务，在启动终端按 Ctrl+C 可以结束服务。
+在 Chat 里讨论天气卡片的文案，确定标题后切到 **Task**，选择项目目录和「工作区可写」，发送「@GPT 只改标题，保留其他内容」。审批卡会列出目标文件和拟议改动，核对后点「允许一次」或「拒绝」。
 
-## 模型接入
+![天气小组件的任务审批卡，展示 WeatherCard.tsx 标题修改前后的差异](docs/screenshots/task.png)
 
-- **自定义 API**　在「通讯录 → 新的朋友」填写 OpenAI 兼容的 Base URL 和密钥。获取模型后可多选并批量添加。连接测试会实际调用服务商。
-- **Ollama**　在模型库下载后选择，已安装的本地聊天模型会自动识别。
-- **OpenAI / Gemini**　请分别安装 [Codex CLI](https://developers.openai.com/codex/cli/) 或 [Antigravity CLI](https://antigravity.google/docs/getting-started/?tab=cli)。点击左侧账号图标，自动检测失败时可填写 codex.exe 或 agy.exe 的完整路径。使用本机代理时可填写 HTTP(S) 代理地址，留空沿用当前环境，点击「保存并重新登录」。catalog.json 是开发时的模型快照，具体可用性取决于账号。
-- **OpenCode**　可通过 OPENCODE_CLI 环境变量指定 opencode-cli.exe 的路径。
-- **网页转接（实验）**　源码版需安装 Node.js 并执行 npm ci --ignore-scripts，再从左侧打开网页登录。各网站的界面、使用条款与登录要求不同，兼容性未逐站验证。
-- **Sky**　可选的独立程序入口，需要自行安装 [openSkydive](https://github.com/ThinkFlowLab/openSkydive)，并将程序及依赖放在 Sky 目录，入口文件为 Sky/openskydive.exe。
+| 访问权限 | 适用场景 |
+| --- | --- |
+| 只读 · 新对话默认 | 了解目录结构、阅读代码、定位问题 |
+| 工作区可写 | 在选定目录中编辑 UTF-8 文本文件 |
+| 完全访问 | 以当前 Windows 用户身份运行 PowerShell 命令，可能影响整个系统 |
 
-## GPT 与 Gemini 网页账号（实验）
-
-- 安装 Edge。源码版还需安装 Node.js 20 或更高版本，并在项目目录执行 npm ci --ignore-scripts。点击左侧带「网」标记的账号图标，在独立窗口自行登录。首次识别到登录后自动关闭窗口，再进行后台检查。成功后可进入单聊，也能在群成员设置中选择对应的「网页」或「CLI」入口。
-- 模型栏只展示当前网页能识别的选项。未获取到模型列表时仅显示网页默认。特定选项无法确认时停止发送。网页成员会收到本轮所需的近期群聊上下文。服务商可能限制网页自动化，请遵守对应服务条款。
-- 点击输入框上方的账号名称，可换号、独立登录或重新同步。换号时暂停该成员，清空旧选项。完成换号或独立登录后手动关闭专用窗口。遇到 403 或验证提示，请在专用窗口处理，或选用官方 CLI / API。
-- 网页账号资料保存在本机专用 Edge 配置目录。停用不会注销网页账号。请勿分享配置目录、登录数据或密钥。自定义 HTTPS API 继续验证证书，使用 Windows 默认信任链，可在数据目录放置自行核验的 trusted-ca.pem 补充根证书。
+**权限按对话保存，重启后仍然有效。** 多位成员可并行处理任务，文件写入和命令执行仍需审批并排队。首次体验建议选择临时目录，使用能按要求输出结构化指令的模型。
 
 ## MiniMax H3 视频入口（实验）
 
-打开左栏视频入口单聊，或在群成员的「视频」页加入 MiniMax H3。混合群里只有明确 @H3 才生成视频。可选横屏、竖屏、正方形和快速测试、标准两种模式。生成完成后可在消息中播放和另存。
+从左栏进入视频单聊，或在群成员的「视频」页加入 MiniMax H3。混合群聊中需明确 `@H3` 才会生成视频。需要另备 ComfyUI、节点和模型权重，详见 [本地视频环境配置](docs/guide.md#minimax-h3-视频入口实验)。
 
-内置本地转接和 H3-workflow 配置。使用时会在 127.0.0.1:18908 启动或复用兼容服务，连接本机 8188 上的 ComfyUI。模型权重、节点和 ComfyUI 需另备。默认环境为 D:/MiniMaxH3/ComfyUI_windows_portable，支持 HEXIAN_H3_HOME 指定父目录。可将配置好的 paths.yaml 放入父目录以指定模型目录。提交时若服务尚未启动，会尝试启动该目录下的 ComfyUI 便携版，请只使用可信环境。关闭合弦不会清除 ComfyUI 队列或输出。
+## 安装与隐私
 
-## 群聊与任务
+- 安装包未经数字签名，Windows 可能提示未知发布者。可用 PowerShell 的 `Get-FileHash` 与同版 `SHA256SUMS.txt` 核对。
+- 安装版数据保存在 `%LOCALAPPDATA%\Hexian\Data`，卸载时保留。API 密钥由 Windows DPAPI 保护，聊天记录以本地 JSON 保存，未整体加密。
+- 使用云端服务时，所选服务商可能收到对话上下文和获准读取的内容。请勿公开登录目录、个人配置或密钥。
 
-Chat 默认「边答边查」。首次在对话中启用时会提示共享回答和额外调用，取消后改为「仅并行」。互查只在其他成员尚未返回时进行，每位成员至多核查一次，逐字引用匹配后显示纠错，未经独立核实。两种模式均并行回答，所有被点名的成员读取同一份历史，谁先返回就先显示。未点名时全群参与。需要逐个阅读前面成员的回答时，可手动选择接力讨论。切换到其他对话后，当前回复或任务在后台继续，侧栏显示进度和待审批提示。关闭或刷新窗口会中断正在接收的回复。
-
-Task 由被点名的成员并行处理，每位成员使用自己的执行记录。文件写入与系统命令经审批后排队执行。模型必须能按约定产生 JSON 指令。每个对话单独保存权限，重启后继续生效，直到你手动更改。新对话默认只读，选择完全访问时会要求确认。
-
-只读模式用于查看项目。工作区可写模式允许编辑 UTF-8 文本。完全访问可在当前 Windows 账号下执行 PowerShell 命令，可能影响整个电脑。请逐项审阅审批内容，仅在可信项目中使用。建议首次使用临时目录。
-
-## 数据和隐私
-
-本地账号用于应用访问控制。聊天记录与角色配置保存在本地 JSON 文件中，未对整个工作目录加密。API 密钥使用 Windows DPAPI 保护。使用云模型时，聊天上下文和获准读取的数据可能发给相应服务商。勿将运行目录、登录资料、个人配置或密钥提交到仓库。
+[安装与停止服务](docs/guide.md#windows-安装版) · [本地模型下载](docs/guide.md#下载本地模型) · [源码启动](docs/guide.md#源码启动) · [构建安装包](docs/guide.md#构建-windows-x64-安装包)
 
 ## 来源与许可
 
-- 界面基于 [Lenka0605/ClawChat](https://github.com/Lenka0605/ClawChat/tree/ef55a4c83c4fbd71cb3c6477f923a3abcb5e7855) 的部分 HTML、CSS 改编。保留 [PolyForm Noncommercial 1.0.0 及署名](ClawChat-LICENSE.txt)，使用和分发请遵守非商业许可。
+- 部分 HTML 和 CSS 改编自 [Lenka0605/ClawChat](https://github.com/Lenka0605/ClawChat/tree/ef55a4c83c4fbd71cb3c6477f923a3abcb5e7855)，使用和分发请遵守 [PolyForm Noncommercial 1.0.0 非商业许可及署名要求](ClawChat-LICENSE.txt)。
 - 角色资料节选自 [jnMetaCode/agency-agents-zh](https://github.com/jnMetaCode/agency-agents-zh/tree/d95ccb836e58cca4b2577abcec3275393fe05ccd)，保留 [MIT 许可](role-source/LICENSE)。
-- 仓库不含第三方客户端二进制文件、私人模型凭据或原始 STC 安装包。
-
-## 构建 Windows x64 安装包
-
-使用 Windows x64、Python 3.12 x64、npm 和 NSIS 3.13。将签名有效的官方 Node.js Windows x64 运行时和许可放入 tools-local/node.exe 和 tools-local/Node-LICENSE.txt。把 makensis.exe 所在目录加入 PATH 或向脚本传入 -MakeNSIS 指定路径。
-
-```powershell
-py -3.12 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install pyinstaller==6.22.3 -r requirements.txt
-npm ci --ignore-scripts
-.\packaging\build.ps1
-```
