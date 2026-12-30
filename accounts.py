@@ -33,6 +33,41 @@ def state(i,start=False):
         except sp.TimeoutExpired:return 'timeout'
         except PermissionError:return 'denied'
         except OSError:return 'failed'
+import re
+from datetime import datetime,timedelta
+def gemini_failure(stdout,stderr):
+    # Only inspect CLI diagnostics. Never display prompts or raw command output.
+    errors=[stderr or '']
+    for line in stdout.splitlines():
+        try:
+            event=json.loads(line)
+        except ValueError:
+            continue
+        if isinstance(event,dict) and isinstance(event.get('result'),dict):
+            result=event['result']
+            if result.get('status')=='ERROR':
+                errors.append(str(result.get('error','')))
+    message=' '.join(errors).lower()
+    if 'individual quota reached' in message:
+        hint='Gemini 个人额度已用完（429）'
+        m=re.search(r'resets in\s+((?:\d+[dhms]\s*)+)',message)
+        if m:
+            seconds=sum(int(n)*{'d':86400,'h':3600,'m':60,'s':1}[u]
+                        for n,u in re.findall(r'(\d+)([dhms])',m[1]))
+            if 0<seconds<366*86400:
+                reset=datetime.now()+timedelta(seconds=seconds)
+                hint+=reset.strftime('，预计本机时间 %Y-%m-%d %H:%M 重置')
+        return hint+'。可改选本地模型，或重置后重试。'
+    if 'resource_exhausted' in message or 'code 429' in message:
+        return 'Gemini 返回 429，可能是限流或额度不足。请用 agy usage 检查剩余额度。'
+    if 'unauthenticated' in message or 'code 401' in message:
+        return 'Gemini 登录已失效，请重新登录。'
+    if 'permission_denied' in message or 'code 403' in message:
+        return 'Gemini 拒绝访问，请检查当前账号的模型权限。'
+    if 'deadline_exceeded' in message or 'timed out' in message:
+        return 'Gemini 请求超时，请检查网络和代理。'
+    return 'Gemini 调用失败，客户端未返回可识别的错误原因。'
+
 def chat(i,prompt,variant=None):
     status=state(i)
     if status in ('offline','failed'):
@@ -55,5 +90,9 @@ def chat(i,prompt,variant=None):
             if not line.startswith('{'):continue
             result=json.loads(line).get('result',{})
             if result.get('status')=='SUCCESS':return result['response'].strip()
+    if i==12:
+        reason=gemini_failure(p.stdout,p.stderr)
+        if '429' not in reason:verified.pop(i,None)
+        raise ValueError(reason)
     verified.pop(i,None)
     raise ValueError('模型调用失败，请检查账号权限、网络和用量')

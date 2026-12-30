@@ -1,7 +1,19 @@
+let lastInventory={},installedOllama=[],ollamaOffline=false
+async function refreshInventory(){
+ const state=await api('ollama',{op:'list'})
+ if(state.error)throw Error(state.error)
+ setLocal(state)
+ if(r&&!r.ids.length&&!r.log.length&&localIds.length){r.ids=[localIds[0]];draw()}
+ if(dlg.open&&tab===0)renderPicker()
+ if(!directory.hidden)renderBook()
+}
 let localIds=[]
 const isLocal=i=>i>=0&&i<3||i>=50000&&i<100000
 function setLocal(state){
  if(!state.rows)return
+ lastInventory=state
+ installedOllama=state.rows.filter(m=>m.installed)
+ ollamaOffline=!!state.errors?.some(x=>x.startsWith('无法连接 Ollama'))
  localIds=[]
  for(const row of state.rows){
   const i=row.id
@@ -50,7 +62,7 @@ async function loginPage(i,icon){
  check(false)
 }
 const sizeText=n=>n>=1073741824?(n/1073741824).toFixed(2)+' GB':(n/1048576).toFixed(1)+' MB'
-async function libraryPage(){
+async function manualLibrary(){
  const p=workspace('Ollama 模型库','从官方目录选择版本，或直接输入模型标签。下载完成并通过本地检测后，聊天模型会自动进入通讯录。')
  p.classList.add('hx-library')
  const call=async(op,extra={})=>{
@@ -87,7 +99,13 @@ async function libraryPage(){
  const msg=make(p,'st-note')
  const start=button(p,'下载模型',async()=>{
   start.disabled=true
-  try{watch(await call('pull',{name:name.value.trim(),folder:dir.value}))}
+  try{
+   const payload={name:name.value.trim(),folder:dir.value}
+   let res=await api('ollama',{op:'pull',...payload})
+   if(res.error?.includes('确认硬件')&&confirm('该版本超过推荐的内存或显存余量，仍要下载？'))res=await api('ollama',{op:'pull',...payload,confirm:true})
+   if(res.error)throw Error(res.error)
+   watch(res)
+  }
   catch(e){msg.textContent=e.message;start.disabled=false}
  },'st-primary')
  function addPath(path,select){
@@ -159,4 +177,142 @@ async function libraryPage(){
   if(!name.value)filter()
   else for(const item of families)family.add(new Option(item,item))
  }catch{hint.textContent='无法读取官方目录，请手动填写下载标签'}
+}
+
+async function libraryPage(){
+ const p=workspace('Ollama 模型库','按本机配置估算单个模型的运行余量。只在点击下载后获取权重，可自选存储位置。')
+ const hw=make(p,'om-hw','正在检测电脑配置…')
+ const dest=make(p,'st-buttons')
+ const folder=make(dest,'','','select')
+ folder.setAttribute('aria-label','保存位置')
+ folder.add(new Option('Ollama 默认目录',''))
+ for(const dir of lastInventory.folders||[])folder.add(new Option(dir,dir))
+ folder.value=lastInventory.last||''
+ folder.onchange=()=>load()
+ button(dest,'选文件夹',async()=>{
+  const res=await api('ollama',{op:'folder'})
+  if(res.error)return alert(res.error)
+  if(!res.path)return
+  if(![...folder.options].some(o=>o.value===res.path))folder.add(new Option(res.path,res.path))
+  folder.value=res.path;load()
+ })
+ external(dest,'安装 Ollama','https://ollama.com/download/windows')
+ button(dest,'手动输入标签',()=>manualLibrary())
+ const actions=make(p,'st-buttons')
+ const search=make(actions,'','','input');search.type='search';search.placeholder='搜索模型或标签，如 qwen、14b、q4'
+ const filter=make(actions,'','','select');filter.setAttribute('aria-label','模型用途')
+ for(const [k,v] of [['','全部用途'],['chat','对话'],['vision','视觉'],['thinking','推理'],['tools','工具'],['embedding','向量嵌入'],['audio','音频']])filter.add(new Option(v,k))
+ const sort=make(actions,'','','select');sort.setAttribute('aria-label','模型排序')
+ for(const v of ['目录顺序','从小到大','从大到小'])sort.add(new Option(v))
+ const tabs=make(p,'st-buttons om-tabs')
+ const sync=make(p,'st-note'),jobBox=make(p,'om-job'),list=make(p,'om-list'),pager=make(p,'st-buttons')
+ const end=make(p,'st-buttons')
+ const refresh=button(end,'刷新目录',()=>load(true))
+ button(end,'完成',()=>studioBox.close())
+ const active=()=>p.isConnected&&studioBox.open
+ const gib=n=>(n/2**30).toFixed(1)+' GiB'
+ const size=n=>n>=1e9?+(n/1e9).toFixed(2)+' GB':Math.ceil(n/1e6)+' MB'
+ let data,items=[],group=0,page=0,timer,job={},version=0,loading=false
+ function rebuild(){
+  const known=new Map(installedOllama.map(m=>[m.name.toLowerCase(),m]))
+  const rows=data.rows.slice(),seen=new Set(rows.map(x=>x[0].toLowerCase()))
+  for(const m of installedOllama)if(!seen.has(m.name.toLowerCase()))rows.push([m.name,m.size,m.chat?[]:['embedding']])
+  // Give each family a visible entry before listing additional quantizations.
+  const priority=name=>name.endsWith(':latest')?0:/^[0-9.]+[bm]$/i.test(name.split(':')[1])?1:2
+  rows.sort((a,b)=>priority(a[0])-priority(b[0]))
+  items=rows.map(([name,n,caps])=>{
+   const m=known.get(name.toLowerCase()),embed=caps.includes('embedding')||m?.chat===false
+   const space=n+2**30<=data.hw.free
+   const reason=!space&&!m?'磁盘空间不足':n>data.hw.limit?'内存或显存余量偏低':embed?'非聊天模型':'适合本机'
+   return {name,n,caps,m,embed,space,reason,ok:reason==='适合本机'}
+  })
+  paint()
+ }
+ function paint(){
+  if(!data)return
+  const q=search.value.toLowerCase().trim().split(/\s+/)
+  const all=items.filter(x=>q.every(k=>x.name.toLowerCase().includes(k))&&(!filter.value||(filter.value==='chat'?!x.embed:x.caps.includes(filter.value))))
+  const sets=[all.filter(x=>x.ok),all,all.filter(x=>!x.ok),all.filter(x=>x.m)]
+  tabs.replaceChildren()
+  ;['推荐','全部','未推荐','已安装'].forEach((label,i)=>{
+   const b=button(tabs,label+' '+sets[i].length,()=>{group=i;page=0;paint()})
+   b.setAttribute('aria-pressed',group===i)
+  })
+  const rows=sets[group]
+  if(sort.selectedIndex)rows.sort((a,b)=>sort.selectedIndex===1?a.n-b.n:b.n-a.n)
+  const pages=Math.max(1,Math.ceil(rows.length/30));page=Math.min(page,pages-1)
+  list.replaceChildren()
+  if(!rows.length)make(list,'st-note','暂无匹配版本。可切换到「全部」或刷新目录。')
+  for(const x of rows.slice(page*30,page*30+30)){
+   const row=make(list,'om-item'),desc=make(row,'')
+   make(desc,'',x.name,'strong')
+   const labels={embedding:'嵌入',tools:'工具',vision:'视觉',thinking:'推理',audio:'音频',decision:'决策'}
+   make(desc,'',[size(x.n),...x.caps.map(k=>labels[k]),x.reason].join(' · '),'small')
+   const b=button(row,x.m?'已安装':job.state==='running'&&job.name===x.name?'下载中':'下载',async()=>{
+    if(!x.ok&&!confirm(x.name+' 约 '+size(x.n)+'，'+x.reason+'。可能无法用于群聊或运行速度较慢。仍要下载吗？'))return
+    b.disabled=true
+    try{
+     const result=await api('ollama',{op:'pull',name:x.name,folder:folder.value,confirm:!x.ok})
+     if(result.error){alert(result.error);return}
+     job=result.job;showJob();paint();schedule()
+    }catch{alert('下载请求失败，请检查合弦服务。')}finally{if(b.isConnected)b.disabled=false}
+   })
+   b.disabled=!!x.m||!x.space||job.state==='running'
+  }
+  pager.replaceChildren()
+  button(pager,'上一页',()=>{page--;paint();list.scrollTop=0}).disabled=!page
+  make(pager,'','第 '+(page+1)+' / '+pages+' 页','small')
+  button(pager,'下一页',()=>{page++;paint();list.scrollTop=0}).disabled=page+1>=pages
+ }
+ function showJob(){
+  jobBox.replaceChildren()
+  if(!job.name)return
+  make(jobBox,'',job.name+' · '+(job.state==='done'?'下载完成':job.state==='error'?job.error:job.status+(job.progress!=null?' · 当前分层 '+job.progress+'%':'')))
+  if(job.state==='running'){const bar=make(jobBox,'','','progress');bar.max=100;if(job.progress!=null)bar.value=job.progress}
+ }
+ function schedule(){
+  clearTimeout(timer)
+  if(active()&&(job.state==='running'||data?.sync.busy))timer=setTimeout(poll,1500)
+ }
+ async function poll(){
+  if(!active()||loading)return
+  try{
+   const next=await api('ollama',{op:'status'})
+   if(!active())return
+   const reload=job.state!==next.job.state||data.sync.busy!==next.sync.busy||Math.floor((next.sync.done||0)/20)!==version
+   job=next.job;showJob()
+   if(reload)return load()
+   data.sync=next.sync;showSync()
+  }catch{sync.textContent='连接中断，正在重试…'}
+  schedule()
+ }
+ function showSync(){
+  const s=data.sync
+  sync.textContent=ollamaOffline&&!folder.value?'默认 Ollama 服务未连接，请启动或选择其他目录。':s.error||(s.busy?'正在同步 '+(s.done||0)+' / '+(s.total||'…')+' 个系列':('官方目录 · '+data.rows.length+' 个版本'+(s.failed?' · '+s.failed+' 个系列同步失败':'')))
+ }
+ async function load(force=false){
+  if(loading)return
+  loading=true;refresh.disabled=folder.disabled=true
+  try{
+   const [next]=await Promise.all([api('ollama',{op:'catalog',refresh:force,folder:folder.value}),refreshInventory()])
+   if(!active())return
+   if(next.error)throw Error(next.error)
+   data=next;version=Math.floor((data.sync.done||0)/20);job=data.job
+   const h=data.hw
+   hw.textContent=h.cpu+' · 内存 '+gib(h.ram)+'\n'+h.gpu+' · 显存 '+gib(h.vram)+' · 当前磁盘可用 '+gib(h.free)+'\n建议单个对话模型文件不超过 '+size(h.limit)+'。上下文长度和并行运行会增加占用。'
+   showSync();showJob();rebuild()
+  }catch(e){sync.textContent=e.message;hw.textContent='暂时无法获取模型目录，请刷新重试。'}
+  finally{loading=false;refresh.disabled=folder.disabled=false;schedule()}
+ }
+ search.oninput=filter.onchange=sort.onchange=()=>{page=0;paint();list.scrollTop=0}
+ studioBox.addEventListener('close',()=>{clearTimeout(timer);if(data)localStorage.setItem('hexian.ollama.welcome','1');if(job.state==='running')watchOllama()},{once:true})
+ await load()
+}
+let ollamaWatch
+function watchOllama(){
+ clearTimeout(ollamaWatch)
+ ollamaWatch=setTimeout(async()=>{
+  try{const d=await api('ollama',{op:'status'});if(d.job.state!=='running'){await refreshInventory();return}}catch{}
+  watchOllama()
+ },3000)
 }

@@ -69,3 +69,23 @@
 .web-options :is(button,select){font:13px system-ui;max-width:200px;padding:5px 9px;cursor:pointer;color:var(--ink);border:1px solid var(--line);border-radius:7px;background:var(--field)}
 .web-options button.on{background:#078760;color:white}
 .web-options option{background:Canvas;color:CanvasText}
+
+.om-hw{white-space:pre-line;background:var(--field);padding:12px 14px;border-radius:10px;font-size:13px;line-height:1.7}
+.studio-box .om-list{overflow:auto;max-height:clamp(135px,calc(85vh - 423px),365px);min-height:85px}
+.om-item{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 4px;border-bottom:1px solid var(--line);font-size:14px}
+.om-item div{min-width:0;overflow-wrap:anywhere}
+.om-item small{display:block;margin-top:4px;color:var(--muted)}
+.om-item button{flex:none}
+.om-item button:not(:disabled),.om-tabs button[aria-pressed=true]{background:#087e58;color:white}
+.om-hw~.st-buttons{align-items:center;margin:8px 0}
+.om-hw~.st-buttons :is(input,select){border:1px solid var(--line);border-radius:8px;background:var(--field);color:inherit;font:inherit;font-size:13px;padding:8px}
+.om-hw~.st-buttons input{flex:1;min-width:155px}
+.om-job{font-size:13px;overflow-wrap:anywhere;color:var(--green)}
+.om-job progress{width:100%;accent-color:var(--green)}
+.om-job:empty{display:none}
+.gweb-select:not([hidden]){display:flex;align-items:center;gap:6px;flex-wrap:wrap;pointer-events:auto;font-size:13px;color:var(--ink);padding:7px 0}
+.gweb-select strong{font-size:12px;color:var(--green);margin-right:3px}
+.gweb-select select{font:inherit;background:var(--select);color:inherit;border:1px solid var(--line);border-radius:8px;padding:5px 8px;max-width:100%;cursor:pointer}
+.gweb-select select:disabled{opacity:.6}
+
+.gweb-select select[hidden]{display:none}

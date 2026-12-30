@@ -5,14 +5,21 @@ from io import BytesIO
 import h3, webbridge as w, providers as api
 
 class Connections(unittest.TestCase):
-    def test_video_local_only(self):
-        for target,ok in [('http://127.0.0.1:8188/view?filename=v.mp4',True),
-                          ('/test.mp4',True),('file:///C:/private.mp4',False),
-                          ('https://example.org/video.mp4',False)]:
-            with patch.object(h3.client,'open',return_value=BytesIO(json.dumps({'url':target}).encode())) as call:
-                result=h3.handle({'op':'generate','prompt':'test'},'http://127.0.0.1:18906')
-                self.assertEqual('url' in result,ok)
-                self.assertEqual(call.call_args.args[0].get_header('Origin'),'http://127.0.0.1:18906')
+    def test_video_protocol(self):
+        with patch.object(h3,'call',return_value={'prompt_id':'test'}) as call:
+            for mode,w,h,frames in [('quick',384,224,22),('normal',640,352,107)]:
+                job=h3.generate({'text':'test','mode':mode,'shape':'wide'})
+                graph=call.call_args.args[1]['prompt']
+                self.assertEqual(job['id'],'test')
+                self.assertTrue(graph['170']['inputs']['filename_prefix'].endswith(job['key']))
+                values=graph['131']['inputs']
+                self.assertEqual((values['width'],values['height'],values['length']),(w,h,frames))
+
+    def test_review_quotes(self):
+        from group_review import corrections
+        record=dict(target=2,quote='2+2=5',fix='2+2=4',reason='arithmetic')
+        self.assertEqual(corrections(1,{2:'2+2=5'},json.dumps([record])),[record])
+        with self.assertRaises(ValueError):corrections(1,{2:'2+2=4'},json.dumps([record]))
 
     def test_unavailable_model_and_auth_failure(self):
         with tempfile.TemporaryDirectory() as tmp,patch.object(w,'store',Path(tmp)/'ids'),\

@@ -35,7 +35,10 @@ def request(x,history=None,listing=False,role='',agent=False):
     try:
         handlers=[NoRedirect()]
         if root.startswith('https://'):
-            context=ssl.create_default_context()
+            try:context=ssl.create_default_context()
+            except ssl.SSLError:
+                import certifi
+                context=ssl.create_default_context(cafile=certifi.where())
             # Retain platform trust and verification, with an optional user-managed CA bundle.
             ca=DB.parent/'trusted-ca.pem'
             if ca.is_file():context.load_verify_locations(cafile=str(ca))

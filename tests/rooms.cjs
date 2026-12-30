@@ -5,6 +5,7 @@ const assert=require('node:assert/strict')
  try{
   const p=await browser.newPage({viewport:{width:1270,height:880}})
   const errors=[]
+  await p.addInitScript(()=>localStorage.setItem('hexian.ollama.welcome','1'))
   p.on('pageerror',e=>{errors.push(e.message);console.error(e)})
   p.on('dialog',d=>d.accept())
   p.setDefaultTimeout(9000)
@@ -21,7 +22,8 @@ const assert=require('node:assert/strict')
    await el('#room-name').filter({hasText:'Alpha'}).waitFor()
   }
   await login(true)
-  assert.equal(await el('#default-target').inputValue(),'parallel')
+  assert.equal(await el('#default-target').inputValue(),'check')
+  await el('#default-target').selectOption('parallel')
   await send('one')
   await el('#messages').getByText('reply-2-one').waitFor()
   await switchTo(1)

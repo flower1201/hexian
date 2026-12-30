@@ -1,4 +1,5 @@
 """Local Ollama library. Only installed chat models can receive user messages."""
+import functools,psutil,winreg,ollama_catalog as catalog
 import atexit,json,os,re,shutil,socket,subprocess,threading,time,urllib.request,urllib.error
 from pathlib import Path
 from paths import data,root
@@ -6,6 +7,8 @@ from paths import data,root
 file=data/'ollama-library.json'
 builtin=['deepseek-r1:14b','qwen2.5:7b-instruct','qwen2.5:3b-instruct']
 db=json.loads(file.read_bytes()) if file.exists() else {'names':[],'folders':[],'last':''}
+legacy=Path('D:/Ollama/models')
+if legacy.is_dir() and str(legacy) not in db['folders']:db['folders'].append(str(legacy))
 lock=threading.RLock()
 servers={}
 job={}
@@ -58,6 +61,11 @@ def cleanup():
 
 def service(folder):
     if not folder:return 11434
+    if Path(folder)==Path('D:/Ollama/models'):
+        try:
+            read(11435,'version',timeout=.6)
+            return 11435
+        except (OSError,ValueError):pass
     with lock:
         if folder not in db['folders'] or not Path(folder).is_dir():raise ValueError('下载目录不可用，请重新选择')
         if folder in servers and servers[folder][0].poll() is None:return servers[folder][1]
@@ -154,9 +162,48 @@ def pull(name,folder):
     except Exception as e:job.update(status='下载失败 · '+str(e)[:220])
     finally:job.update(running=False)
 
+GiB=2**30
+@functools.lru_cache(maxsize=1)
+def hardware():
+    with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE,r'HARDWARE\DESCRIPTION\System\CentralProcessor\0') as k:
+        cpu=winreg.QueryValueEx(k,'ProcessorNameString')[0].strip()
+    gpu='未检测到独立显存';vram=0
+    try:
+        out=subprocess.check_output(['nvidia-smi','--query-gpu=name,memory.total','--format=csv,noheader,nounits'],timeout=5,creationflags=subprocess.CREATE_NO_WINDOW,text=True)
+        vram,gpu=max((int(n)*2**20,g) for g,n in (line.rsplit(',',1) for line in out.splitlines()))
+    except (OSError,ValueError,subprocess.SubprocessError):
+        try:
+            out=subprocess.check_output(['powershell.exe','-NoProfile','-Command','Get-CimInstance Win32_VideoController | Select-Object Name,AdapterRAM | ConvertTo-Json -Compress'],timeout=8,creationflags=subprocess.CREATE_NO_WINDOW,text=True)
+            devices=json.loads(out)
+            vram,gpu=max((int(d.get('AdapterRAM') or 0),d['Name']) for d in (devices if isinstance(devices,list) else [devices]))
+        except Exception:pass
+    ram=psutil.virtual_memory().total
+    limit=min(ram*.70,vram*.76 if vram>=4*GiB else ram*.45)
+    return dict(cpu=cpu,ram=ram,gpu=gpu,vram=vram,limit=int(limit))
+
+def disk(folder):
+    p=Path(folder or os.environ.get('OLLAMA_MODELS') or Path.home()/'.ollama/models')
+    if folder and folder not in db['folders']:raise ValueError('请重新选择目录')
+    while not p.exists() and p!=p.parent:p=p.parent
+    return shutil.disk_usage(p).free
+
+def info():
+    with catalog.lock:sync=dict(catalog.progress)
+    with lock:j=job.copy()
+    if j:
+        j.update(state='running' if j['running'] else 'done' if j.get('success') else 'error',
+                 error=j['status'],progress=round(100*j.get('done',0)/j['total'],1) if j.get('total') else None)
+    return {'sync':sync,'job':j}
+
 def handle(d):
     op=d.get('op')
     if op=='list':return snapshot()
+    if op=='status':return info()
+    if op=='catalog':
+        catalog.start(bool(d.get('refresh')))
+        with catalog.lock:rows=[[name,size,item['caps']] for item in catalog.library.values() for name,size in item['tags'].items()]
+        folder=d.get('folder',db.get('last',''))
+        return dict(rows=rows,hw=dict(hardware(),free=disk(folder)),**info())
     if op=='catalogue':return {'items':catalogue(d.get('family',''))}
     if op=='progress':return job.copy()
     if op=='folder':
@@ -174,6 +221,11 @@ def handle(d):
     if op=='pull':
         name=tag(d['name'])
         folder=d.get('folder','')
+        with catalog.lock:
+            tags=catalog.library.get(name.split(':')[0],{}).get('tags',{})
+            size=next((v for k,v in tags.items() if k.lower()==name),None)
+        if size and size+GiB>disk(folder):raise ValueError('磁盘空间不足，需另留 1 GiB 余量')
+        if size and size>hardware()['limit'] and d.get('confirm') is not True:raise ValueError('请在推荐目录确认硬件占用后下载')
         with lock:
             if folder and folder not in db['folders']:raise ValueError('请重新选择目录')
             if job.get('running'):raise ValueError('请等待当前下载完成')
@@ -182,5 +234,5 @@ def handle(d):
             job.clear()
             job.update(name=name,folder=folder,status='准备下载',running=True)
             threading.Thread(target=pull,args=(name,folder),daemon=True).start()
-            return job.copy()
+            return dict(job,job=info()['job'])
     raise ValueError('不支持的操作')

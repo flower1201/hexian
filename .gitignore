@@ -32,3 +32,4 @@ __pycache__/
 /cli-settings.json
 /ollama-library.json
 /web-options.json
+/ollama-catalog-cache.json

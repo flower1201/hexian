@@ -1,0 +1,33 @@
+const {chromium}=require('playwright-core'),assert=require('node:assert/strict')
+;(async()=>{
+ const b=await chromium.launch({channel:'msedge',headless:true})
+ try{
+  const p=await b.newPage({viewport:{width:1240,height:880}})
+  const errors=[]
+  p.on('pageerror',e=>{errors.push(e.message);console.error(e)})
+  p.on('dialog',d=>d.accept())
+  p.setDefaultTimeout(14000)
+  const el=x=>p.locator(x)
+  await p.goto(process.argv[2])
+  for(const [i,v] of ['tester','temporary','temporary'].entries())await el('.st-login input').nth(i).fill(v)
+  await el('.st-login button').click()
+  await el('.om-item').first().waitFor()
+  console.log(await el('.om-hw').innerText())
+  await el('.om-tabs button').nth(1).click()
+  await el('[aria-label="模型用途"]').selectOption('vision')
+  await el('.om-item').first().waitFor()
+  await el('.studio-box .st-head button').first().click()
+  const send=async t=>{await el('#input').fill(t);await el('#btn-send').click()}
+  await send('question')
+  await el('#messages').getByText(/arithmetic/).waitFor()
+  await el('.run-badge').waitFor({state:'detached'})
+  await el('[aria-label="视频画幅"]').selectOption('tall')
+  await el('[aria-label="视频生成模式"]').selectOption('quick')
+  await send('@H3 teapot')
+  await p.waitForTimeout(1100);console.log((await el('#messages').innerText()).slice(-160))
+  await el('#messages').getByText('另存视频').waitFor()
+  assert.equal(await el('#messages video').count(),1)
+  console.log('Catalog UI, peer correction, H3 clip controls and blob download OK')
+  assert.deepEqual(errors,[])
+ }finally{await b.close()}
+})().catch(e=>{console.error(e);process.exitCode=1})

@@ -5,7 +5,12 @@ let adding=false,drafts=new Map()
 function make(parent,cls,text='',tag='div'){let x=el(tag,parent,text);x.className=cls;return x}
 const variant=i=>variants[i-13],provider=i=>variant(i)?.provider??i
 variants.forEach((v,j)=>{names[j+13]=v.label;short[j+13]=v.tag})
-function avatar(i,p){if(i>=800){let x=make(p,'avatar custom',i>=100000?names[i]?.[0]||'角':i<808?'W':'AI','span');x.style.setProperty('--tone','#19976b');return x}i=provider(i);if(i>10)return make(p,'avatar '+(i===11?'av-gpt':'av-gemini'),'','span');let a=make(p,'avatar '+(i?'custom':'av-deepseek'),i?['','7B','3B','M','F','H','I','N','Mi','B'][i]:'','span');a.style.setProperty('--tone',['','#6454cd','#8876ed','#c16938','#368484','#ae7827','#4c87bc','#548c36','#c45e90','#93953e'][i]);return a}
+const H3=809
+names[H3]='MiniMax H3';short[H3]='H3'
+function avatar(i,p){
+ if(i===H3){const x=make(p,'avatar custom','H3','span');x.style.setProperty('--tone','#156d8b');return x}
+ if(i===806||i===807)return make(p,'avatar '+(i===807?'av-gpt':'av-gemini'),'','span')
+ if(i>=800){let x=make(p,'avatar custom',i>=100000?names[i]?.[0]||'角':i<808?'W':'AI','span');x.style.setProperty('--tone','#19976b');return x}i=provider(i);if(i>10)return make(p,'avatar '+(i===11?'av-gpt':'av-gemini'),'','span');let a=make(p,'avatar '+(i?'custom':'av-deepseek'),i?['','7B','3B','M','F','H','I','N','Mi','B'][i]:'','span');a.style.setProperty('--tone',['','#6454cd','#8876ed','#c16938','#368484','#ae7827','#4c87bc','#548c36','#c45e90','#93953e'][i]);return a}
 function stack(p,a){let n=a.ids.length,v=make(p,'conv-avatar'+(n>1?' stack':'')+(n>3?' quad':n===3?' three':''));a.ids.slice(0,4).forEach(i=>avatar(i,v))}
 function sidebar(){
  let list=$('conv-list');list.replaceChildren()
@@ -30,14 +35,14 @@ function openRoom(a){
  pathField.value=a.taskFolder||''
  skillPick.value=drafts.get(a)?.skill||''
  input.value=drafts.get(a)?.text||''
- mode.value=a.replyMode==='relay'?'relay':'parallel'
+ mode.value=a.replyMode||'check'
  root.classList.add('mobile-chat');$('find').hidden=true;draw()}
 function mentions(){return r.ids.filter(i=>input.value.toLowerCase().match(/@[a-z0-9.-]+/g)?.includes('@'+short[i].toLowerCase()))}
 function resize(){taskLabel();syncSelected();input.style.height='auto';input.style.height=Math.min(160,input.scrollHeight)+'px';send.disabled=!busy()&&!input.value.trim()
  for(let c of $('group-tools').children)c.classList.toggle('picked',input.value.split(/\s+/).includes(c.title))}
-function draw(){refreshTask();drawWebOptions();
- sidebar();$('room-name').textContent=r.title+(innerWidth<=600&&r.ids.some(i=>!isLocal(i))?' · 含云端':'');$('room-count').textContent=' ('+r.ids.length+')'
- $('room-from').textContent=!r.ids.length?'请先添加群成员或下载 Ollama 模型':r.ids.some(i=>!isLocal(i))?'含云端成员 · 发言时共享最近聊天记录':'本地 · Ollama'
+function draw(){clearH3Videos();refreshTask();drawWebOptions();
+ sidebar();$('room-name').textContent=r.title+(innerWidth<=600&&r.ids.some(i=>i!==H3&&!isLocal(i))?' · 含云端':'');$('room-count').textContent=' ('+r.ids.length+')'
+ $('room-from').textContent=!r.ids.length?'请先添加群成员或下载 Ollama 模型':r.ids.some(i=>i!==H3&&!isLocal(i))?'含云端成员 · 发言时共享最近聊天记录':r.ids.includes(H3)?'本地视频 · MiniMax H3':'本地 · Ollama'
  $('room-icon').replaceChildren();stack($('room-icon'),r)
  let tools=$('group-tools');tools.replaceChildren()
  for(let i of [...r.ids,10]){
@@ -57,6 +62,7 @@ function draw(){refreshTask();drawWebOptions();
  let body=make(x,'msg-body')
  if(m.i!==10)make(body,'msg-name',m.task?names[m.i]+' · Task':names[m.i])
  let bubble=make(body,'bubble',m.text);bubble.title=m.time||'';if(m.err)bubble.style.color='var(--danger)'
+ if(m.video)h3Message(body,bubble,m)
  if(m.task)addRunDetails(body,m.log);make(make(body,'msg-foot'),'msg-ago',m.time,'span')
  }
  $('live').replaceChildren();let status=make($('live'),'notice','','div');status.id='status'
@@ -77,6 +83,7 @@ $('btn-back').onclick=()=>root.classList.remove('mobile-chat')
 $('search').oninput=sidebar
 $('btn-app-settings').onclick=()=>{$('prefs').showModal();accountList()}
 $('theme').value=root.dataset.theme||''
+$('settings-library').onclick=libraryPage
 $('theme').onchange=e=>{root.dataset.theme=e.target.value;localStorage.setItem('hexian.theme',e.target.value)}
 $('done').onclick=()=>$('prefs').close()
 function edit(add){
@@ -96,9 +103,10 @@ function find(d){let q=$('find-input').value.trim().toLowerCase(),a=[...document
 $('btn-find').onclick=()=>{$('find').hidden=false;$('find-input').focus()}
 $('find-close').onclick=()=>$('find').hidden=true;$('find-input').oninput=()=>find(0);$('find-next').onclick=()=>find(1);$('find-prev').onclick=()=>find(-1)
 $('find-input').onkeydown=e=>{if(e.key==='Enter')find(1);if(e.key==='Escape')$('find').hidden=true}
-mode.add(new Option('并行回答','parallel'));mode.add(new Option('接力讨论','relay'))
+mode.add(new Option('边答边查','check'));mode.add(new Option('仅并行','parallel'));mode.add(new Option('接力讨论','relay'))
 mode.onchange=()=>{r.replyMode=mode.value;save()}
 const bar=$('group-tools').parentElement
+const h3Bar=make(bar.parentElement,'web-options');bar.before(h3Bar)
 webBar=make(bar.parentElement,'web-models')
 webBar.hidden=true
 bar.before(webBar)
@@ -116,7 +124,7 @@ function syncRoster(){
  grid.replaceChildren()
  let q=filterBox.value.toLowerCase().trim().split(/\s+/)
  r.ids.forEach((i,j)=>{
- let brand=i>=800&&i<808?'网页':i>=100000?'角色':isLocal(i)?'Ollama':i>=1000?'API':provider(i)===11?'GPT':provider(i)===12?'Gemini':i<3?'Ollama':'OpenCode'
+ let brand=i===H3?'视频':i>=800&&i<808?'网页':i>=100000?'角色':isLocal(i)?'Ollama':i>=1000?'API':provider(i)===11?'GPT':provider(i)===12?'Gemini':i<3?'Ollama':'OpenCode'
  let key=(brand+' '+names[i]+' @'+short[i]).toLowerCase()
  if(!q.every(t=>key.includes(t)))return
  let b=make(grid,'','','button');b.title='@'+short[i];avatar(i,b);make(b,'',names[i],'span')
@@ -158,13 +166,14 @@ function appendTo(room,i,text,err=false,extra={}){
  return save()
 }
 function historyForModel(room){
- return room.log.filter(m=>!m.err&&!m.task).slice(-24).map(m=>[names[m.i],m.text])
+ return room.log.filter(m=>!m.err&&!m.task&&m.i!==H3).slice(-24).map(m=>[names[m.i],m.text])
 }
 async function parallelAnswers(room,run,ids){
- const pending=new Set(ids)
- const update=()=>progress(room,run,'并行回答 · 已返回 '+(ids.length-pending.size)+' / '+ids.length+(pending.size<=3&&pending.size?'　等待 '+[...pending].map(i=>names[i]).join('、'):''))
+ const pending=new Set(ids),seen=new Set()
+ const liveReview=run.check&&ids.length>1
+ const update=()=>progress(room,run,(liveReview?'边答边查':'并行回答')+' · 已返回 '+(ids.length-pending.size)+' / '+ids.length+(pending.size<=3&&pending.size?'　等待 '+[...pending].map(i=>names[i]).join('、'):''))
  update()
- const response=await fetch('/parallel',{method:'POST',headers:{'X-Session':sessionKey,'X-STC':'chat','Content-Type':'application/json'},body:JSON.stringify({ids,h:historyForModel(room),web:room.webChoices}),signal:run.controller.signal})
+ const response=await fetch('/parallel',{method:'POST',headers:{'X-Session':sessionKey,'X-STC':'chat','Content-Type':'application/json'},body:JSON.stringify({ids,liveReview,h:historyForModel(room),web:room.webChoices}),signal:run.controller.signal})
  if(!response.ok)throw Error('群聊服务异常，请重试')
  const reader=response.body.pipeThrough(new TextDecoderStream()).getReader()
  let buffer=''
@@ -177,6 +186,15 @@ async function parallelAnswers(room,run,ids){
    if(run.stopping)return
    if(!line)continue
    const a=JSON.parse(line)
+   if(Array.isArray(a.corrections)){
+    if(liveReview)for(const c of a.corrections){
+     const key=JSON.stringify([c.target,c.quote,c.fix])
+     if(seen.has(key)||!ids.includes(c.target)||pending.has(c.target)||c.target===a.i)continue
+     seen.add(key)
+     await appendTo(room,a.i,'纠错 · '+names[c.target]+'\n原文「'+c.quote+'」\n更正：'+c.fix+'\n依据：'+c.reason)
+    }
+    continue
+   }
    if(!pending.delete(a.i))continue
    await appendTo(room,a.i,a.text||a.error,!!a.error)
    update()
@@ -196,14 +214,23 @@ send.onclick=async()=>{
  const t=input.value.trim()
  if(!t)return
  if(taskActive())return runInlineTask(t)
- const picked=mentions(),ids=picked.length?picked:[...room.ids]
- const run={controller:new AbortController(),status:'正在发送…',relay:mode.value==='relay'}
+ const picked=mentions(),video=picked.includes(H3)||(room.ids.length===1&&room.ids[0]===H3)
+ const ids=(picked.length?picked:room.ids).filter(i=>i!==H3)
+ const prompt=video?t.replace(/@所有人|@[a-z0-9.-]+/ig,s=>s==='@所有人'||picked.some(i=>('@'+short[i]).toLowerCase()===s.toLowerCase())?'':s).trim():''
+ if(video&&(!prompt||prompt.length>3000))return alert('请输入 1 到 3000 字的视频提示词')
+ if(mode.value==='check'&&ids.length>1&&!room.reviewConsent){
+  if(confirm('边答边查会让群成员在并行回答期间互相核查。其他成员的回答会发送给核查方，并可能额外计费。确定启用？取消则仅并行。'))room.reviewConsent=true
+  else{mode.value='parallel';room.replyMode='parallel'}
+ }
+ const run={controller:new AbortController(),status:'正在发送…',check:mode.value==='check',relay:mode.value==='relay'}
  runs.set(room,run)
  showRoster(false);input.value='';$('at-panel').hidden=true
  try{
   if(!room.log.length&&room.title==='新群聊')room.title=t.slice(0,16)
   await appendTo(room,10,t)
   if(run.stopping)return
+  if(video)await submitH3(room,run,prompt)
+  if(run.stopping||!ids.length)return
   if(!run.relay)return await parallelAnswers(room,run,ids)
   for(const i of ids){
    if(run.stopping)break
@@ -271,7 +298,7 @@ manage.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" st
 const entries=make(book,'entries')
 const stars=new Set(JSON.parse(localStorage.getItem('stc.contactStars')||'[]'))
 const modelIds=short.flatMap((n,i)=>n?[i]:[]).sort((a,b)=>names[a].localeCompare(names[b],'en',{numeric:true}))
-const platform=i=>i>=800&&i<808?'网页':i>=100000?'角色':isLocal(i)?'Ollama':i>=1000?'API':provider(i)===12?'Gemini':provider(i)===11?'GPT':i<3?'Ollama':'OpenCode'
+const platform=i=>i===H3?'视频':i>=800&&i<808?'网页':i>=100000?'角色':isLocal(i)?'Ollama':i>=1000?'API':provider(i)===12?'Gemini':provider(i)===11?'GPT':i<3?'Ollama':'OpenCode'
 const opened=new Set(['联系人'])
 let current=null
 function leaveDirectory(){
@@ -317,7 +344,7 @@ function renderBook(){
  let groups=rooms.filter(a=>a.ids.length>1&&a.title.toLowerCase().includes(q))
  if(!q){let b=make(entries,'book-head','新的朋友','button');b.onclick=()=>providersPage();button(entries,'Ollama 模型库',libraryPage,'book-head')}
  section('群聊',groups)
- if(!q)for(let k of ['Gemini','GPT','Ollama','OpenCode','API','角色','网页'])section(k,models.filter(i=>platform(i)===k))
+ if(!q)for(let k of ['Gemini','GPT','Ollama','OpenCode','API','角色','网页','视频'])section(k,models.filter(i=>platform(i)===k))
  section('联系人',models,true)
  if(!entries.children.length)make(entries,'wx-empty','没有找到匹配的联系人或群聊')
  entries.scrollTop=q?0:old
@@ -355,7 +382,7 @@ function profile(item){
  jump(a)
  }
  const create=make(card,'book-action',group?'群设置':'发起群聊','button')
- create.onclick=()=>{if(group){jump(item);if(!busy())edit(false)}else{leaveDirectory();root.classList.add('mobile-chat');edit(true);selected=new Set([item]);switchTab(item>=800&&item<808?6:item>=100000?5:isLocal(item)?0:item>=1000?4:item<3?0:item<10?3:provider(item))}}
+ create.onclick=()=>{if(group){jump(item);if(!busy())edit(false)}else{leaveDirectory();root.classList.add('mobile-chat');edit(true);selected=new Set([item]);switchTab(item===H3?7:item>=800&&item<808?6:item>=100000?5:isLocal(item)?0:item>=1000?4:item<3?0:item<10?3:provider(item))}}
 }
 manage.onclick=()=>{
  current=null;renderBook();let p=panel();make(p,'','通讯录管理','h2')
@@ -493,7 +520,7 @@ function button(p,label,fn,cls=''){
 function rolePage(){
  const p=workspace('角色与团队','每位角色独立发言。选择的模型将分别处理每位角色的请求，按实际调用消耗额度。')
  let model=field(p,'团队使用的模型','select')
- for(let i of modelIds.filter(i=>i<100000))model.add(new Option(names[i],i))
+ for(let i of modelIds.filter(i=>i<100000&&i!==H3))model.add(new Option(names[i],i))
  if(localIds.includes(2))model.value='2'
  let chosen=new Map(),title='我的团队'
  const row=make(p,'st-buttons'),bucket=make(p,'st-picked')
@@ -562,7 +589,8 @@ function webPage(){
 function fileEditor(){
  const p=workspace('文件编辑','选择一个 UTF-8 文本文件。生成时会将完整内容发给所选模型；请勿选择密钥、账号配置或敏感文件。')
  const model=field(p,'编辑模型','select')
- for(let i of r.ids)model.add(new Option(names[i],i))
+ for(let i of r.ids)if(i!==H3)model.add(new Option(names[i],i))
+ if(!model.options.length){make(p,'st-note','当前对话只有视频成员，请先加入文本模型。');return}
  model.value=taskMembers()[0]??r.ids[0]
  let file=null,original='',bom=false
  let choose=button(p,'选择文本或代码文件',async()=>{
@@ -640,6 +668,8 @@ function changeTask(on){
 }
 function refreshTask(){
  let on=taskActive()
+ h3Controls()
+ mode.parentElement.hidden=on||r.ids.filter(i=>i!==H3).length<2
  $('composer').classList.toggle('in-task',on)
  runPanel.hidden=!on
  for(let [b,value] of [[chatButton,!on],[taskButton,on]]){b.classList.toggle('on',value);b.setAttribute('aria-pressed',String(value))}
@@ -737,6 +767,7 @@ function tagTask(i){
 }
 async function runInlineTask(t){
  const room=r,ids=taskMembers()
+ if(ids.includes(H3))return alert('H3 仅用于 Chat 视频生成，请点名其他 Task 成员')
  if(!ids.length){showRoster(true);return}
  const cwd=pathField.value.trim(),perm=access.value,skill=skillPick.value
  if(!cwd){pathField.focus();return alert('请先选择任务的项目目录')}
@@ -856,6 +887,8 @@ async function gate(){
  let [web,services,roles,history,local]=await Promise.all([api('web',{op:'list'}),api('providers',{op:'list'}),api('roles',{}),api('rooms'),api('ollama',{op:'list'})])
  setLocal(local);loadConnectionState(web);installProviders(services.items);registerRoles(roles.roles);rooms=history.length?history:[fresh()]
  openRoom(rooms[0]);login.remove();$('app').hidden=false;root.classList.remove('locked')
+ if(!localStorage.getItem('hexian.ollama.welcome')&&!location.hash)libraryPage()
+ else watchOllama()
  if(['#contacts','#api'].includes(location.hash))showDirectory();if(location.hash==='#api')providersPage()
  }catch(e){info.textContent=e.message}finally{go.disabled=false}
  }
@@ -891,7 +924,7 @@ const pendingIds=new Set(),verified=new Set()
 function switchTab(id){
  tab=id;pickerWeb=false
  $('providers').replaceChildren()
- for(let [i,title] of [[12,'Gemini'],[11,'GPT'],[0,'Ollama'],[3,'OpenCode'],[4,'API'],[5,'角色'],[6,'网页']]){
+ for(let [i,title] of [[12,'Gemini'],[11,'GPT'],[0,'Ollama'],[3,'OpenCode'],[4,'API'],[5,'角色'],[6,'网页'],[7,'视频']]){
  let b=make($('providers'),id===i?'on':'',title,'button');b.type='button';b.onclick=()=>switchTab(i)}
  $('filters').hidden=id<11
  let families=[...new Set(variants.filter(v=>v.provider===id).map(v=>v.family))]
@@ -909,7 +942,7 @@ function renderPicker(){
  $('members').replaceChildren()
  $('apply').disabled=!!pendingIds.size||!selected.size
  if(tab>=11)webPicker()
- const ids=tab>=11&&pickerWeb?webIds.filter(i=>i===(tab===11?807:806)):tab===6?[...webIds]:tab===5?roleRows.map((_,j)=>100000+j):tab===4?custom.filter(x=>!x.deleted).map(x=>x.id):tab<11?(tab===0?[...localIds]:[3,4,5,6,7,8,9]):f==='default'?[tab]:variants.flatMap((v,j)=>v.provider===tab&&v.family===f&&v.mode===mode?[j+13]:[])
+ const ids=tab===7?[H3]:tab>=11&&pickerWeb?webIds.filter(i=>i===(tab===11?807:806)):tab===6?[...webIds]:tab===5?roleRows.map((_,j)=>100000+j):tab===4?custom.filter(x=>!x.deleted).map(x=>x.id):tab<11?(tab===0?[...localIds]:[3,4,5,6,7,8,9]):f==='default'?[tab]:variants.flatMap((v,j)=>v.provider===tab&&v.family===f&&v.mode===mode?[j+13]:[])
  if(tab===0)button($('members'),'下载与管理 Ollama 模型',libraryPage,'secondary')
  if(tab===6&&!ids.length)make($('members'),'','请在左栏网页中登录并启用服务')
  if(tab===5&&!ids.length)make($('members'),'','先在左侧团队中创建角色')
@@ -920,7 +953,7 @@ function renderPicker(){
  let v=variant(i),l=make($('members'),'member','','label'),c=el('input',l,'')
  c.type='checkbox';c.dataset.id=i;c.checked=selected.has(i);c.disabled=pendingIds.has(i)
  avatar(i,l);let n=make(l,'member-name',v?v.level:names[i],'span')
- el('small',n,pendingIds.has(i)?'正在连接…':v?v.family+' · '+mode:isLocal(i)?'Ollama · 本地':i<10?'OpenCode · 云端':i>=800&&i<808?'网页':i>=100000?'角色':i>=1000?'自定义 API':'账号默认')
+ el('small',n,pendingIds.has(i)?'正在连接…':i===H3?'本地视频 · @H3':v?v.family+' · '+mode:isLocal(i)?'Ollama · 本地':i<10?'OpenCode · 云端':i>=800&&i<808?'网页':i>=100000?'角色':i>=1000?'自定义 API':'账号默认')
  make(l,'check-mark','','span')
  c.onchange=async()=>{
  if(!c.checked){selected.delete(i);renderPicker();return}
@@ -939,4 +972,3 @@ function renderPicker(){
  }
 }
 $('family').onchange=$('purpose').onchange=renderPicker
-

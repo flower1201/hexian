@@ -14,6 +14,7 @@ import h3,local_models,accounts,providers,studio,webbridge,member_tasks
 models.extend(['我','GPT','Gemini'])
 catalog={i:v for i,v in enumerate(json.loads(Path('catalog.json').read_bytes()),13)}
 models.extend(v['label'] for v in catalog.values())
+from group_review import review_question,corrections
 def ask(i,h,task=None,web=None):
     role=''
     if i>=100000:
@@ -123,9 +124,11 @@ class Handler(BaseHTTPRequestHandler):
         if self.path=='/roles':
             try:return self.reply(studio.create(d,valid) if d.get('members') else {'roles':studio.roles()})
             except ValueError as e:return self.reply({'error':str(e)})
-        def answer(i):
+        def answer(i,review=None):
             try:
-                t=selected(i,d['h'])
+                h=review_question(i,review,d['h']) if review else d['h']
+                t=selected(i,h)
+                if review:return {'corrections':corrections(i,review,t)}
                 return {'text':t} if t else {'error':'没有收到正文，请重试'}
             except ValueError as e:return {'error':str(e)[:100]}
             except Exception:return {'error':'请求失败或超时，请检查模型服务状态'}
@@ -135,21 +138,54 @@ class Handler(BaseHTTPRequestHandler):
         ids=d.get('ids')
         if not isinstance(ids,list) or not ids or not all(map(valid,ids)) or len(set(ids))!=len(ids):
             return self.send_error(400)
-        from concurrent.futures import ThreadPoolExecutor,as_completed
+        # A stale client may still request a separate round. Do not resend its prompts.
+        if 'review' in d:return self.send_error(409)
+        live=d.get('liveReview') is True and len(ids)>1
+        from concurrent.futures import ThreadPoolExecutor
+        from queue import SimpleQueue
         self.send_response(200)
         self.send_header('Content-Type','application/x-ndjson; charset=utf-8')
         self.send_header('Cache-Control','no-store')
         self.send_header('X-Content-Type-Options','nosniff')
         self.send_header('Connection','close')
         self.end_headers()
-        with ThreadPoolExecutor(max_workers=len(ids)) as pool:
-            jobs={pool.submit(answer,i):i for i in ids}
-            for job in as_completed(jobs):
-                row=dict(i=jobs[job],**job.result())
+        # One stream, ordered by completion. The final primary reply closes the round.
+        events=SimpleQueue()
+        pool=ThreadPoolExecutor(max_workers=len(ids)+(min(4,len(ids)-1) if live else 0))
+        pending=set(ids)
+        available=set(ids)
+        checks=set()
+        def submit(i,peer=None):
+            future=pool.submit(answer,i,peer)
+            if peer:checks.add(future)
+            future.add_done_callback(lambda f:events.put((i,peer is not None,f)))
+        try:
+            for i in ids:submit(i)
+            while pending:
+                i,is_check,job=events.get()
+                result=job.result()
+                if is_check:
+                    checks.discard(job)
+                    if not result.get('corrections'):continue
+                else:
+                    pending.remove(i)
+                    if 'error' in result:available.discard(i)
+                row=dict(i=i,**result)
                 try:
                     self.wfile.write((json.dumps(row)+'\n').encode())
                     self.wfile.flush()
                 except OSError:break
+                if not live or is_check or not pending or not result.get('text','').strip():continue
+                # Prefer idle participants. Never queue behind a busy web profile.
+                candidates=[j for j in ids if j!=i and j in available and
+                    not (800<=j<=808 and j in pending)]
+                if candidates:
+                    reviewer=min(candidates,key=lambda j:j in pending)
+                    available.remove(reviewer)
+                    submit(reviewer,{i:result['text']})
+        finally:
+            for job in checks:job.cancel()
+            pool.shutdown(wait=False,cancel_futures=True)
 def open_window():
     edge=Path(os.environ['ProgramFiles(x86)'])/'Microsoft/Edge/Application/msedge.exe'
     if edge.is_file():

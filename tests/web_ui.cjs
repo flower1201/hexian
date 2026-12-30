@@ -5,6 +5,7 @@ const assert=require('node:assert/strict')
  try{
   const p=await b.newPage({viewport:{width:1220,height:820}})
   const errors=[]
+  await p.addInitScript(()=>localStorage.setItem('hexian.ollama.welcome','1'))
   p.on('pageerror',e=>{errors.push(e.message);console.error(e.message)})
   p.setDefaultTimeout(8000)
   const el=x=>p.locator(x)

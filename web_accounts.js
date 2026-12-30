@@ -19,6 +19,15 @@ function drawWebOptions(){
   const enabled=webIds.includes(id)
   button(row,webName(n)+(enabled?' 网页':' · 未连接'),()=>webAccount(n,false))
   if(!enabled)continue
+  if(n===6){
+   const controls=make(row,'gweb-select')
+   gemControls(controls,true,r.webChoices?.[806]?.gemini||'Chat:Auto',setting=>{
+    r.webChoices??={}
+    r.webChoices[806]={gemini:setting}
+    save()
+   })
+   continue
+  }
   const options=webConfig[n]||{}
   for(const [key,label] of [['mode','模式'],['model','模型'],['level','思考强度']]){
    const items=options[key]||[]
@@ -103,38 +112,113 @@ function webPicker(){
  $('filters').hidden=pickerWeb
  if(pickerWeb)$('purpose-note').textContent=webIds.includes(800+n)?'加入后，可在输入框上方选择网页实际提供的模型。':'请先通过「管理网页账号」登录。'
 }
-async function h3Page(){
- const p=workspace('MiniMax H3 · 视频','通过此电脑上的 H3 转接服务调用 ComfyUI。需要另行安装并启动对应服务，生成可能消耗账号额度。')
- const status=make(p,'hx-status','正在检查本地端口…')
- const prompt=field(p,'视频描述','textarea','描述画面、人物动作和镜头运动')
- prompt.rows=4
- prompt.maxLength=4000
- const output=make(p,'')
- async function check(){
-  go.disabled=true
-  try{
-   const s=await api('h3',{op:'status'})
-   status.textContent='H3 · 18908 '+(s.bridge?'已监听':'未启动')+'　/　ComfyUI · 8188 '+(s.comfy?'已监听':'未启动')
-   go.disabled=!(s.bridge&&s.comfy)
-  }catch{status.textContent='无法检查本地服务'}
+function gemControls(host,show,setting,onChange){
+ host.hidden=!show
+ if(!show)return
+ const key=(setting||'Chat:Auto')+'|'+busy()
+ if(host.dataset.selection===key)return
+ host.dataset.selection=key;host.replaceChildren()
+ const [view,model,level]=(setting||'Chat:Auto').split(':')
+ const title=make(host,'','G网','strong')
+ title.title='只切换 Gemini 网页模式，不改变合弦本地文件权限。'
+ function select(label,items,current){
+  const s=make(host,'','','select')
+  s.setAttribute('aria-label',label);s.title=label;s.disabled=busy()
+  for(const [id,name] of items)s.add(new Option(name,id))
+  s.value=current
+  return s
  }
- const retry=button(p,'重新检测',check)
- const go=button(p,'生成视频',async()=>{
-  if(!prompt.value.trim())return prompt.focus()
-  if(!confirm('将提示词提交至本机 H3 服务，可能消耗额度。确认生成？'))return
-  go.disabled=retry.disabled=true
-  status.textContent='正在生成，请保持此窗口打开…'
+ const viewBox=select('Gemini 网页模式',[['Chat','Chat · 对话'],['Work','Work（Task）']],view)
+ const models=['Helium','Neon','Carbon']
+ if(view==='Chat')models.unshift('Auto')
+ const modelBox=select('Gemini 网页模型',models.map(m=>[m,m==='Auto'?'Auto · 自动':m]),model)
+ const depth=select('思考等级',[['Low','Low · 低'],['Medium','Medium · 中'],['High','High · 高']],level||'Medium')
+ depth.hidden=view==='Work'||model==='Auto'
+ viewBox.onchange=modelBox.onchange=depth.onchange=()=>{
+  const mode=viewBox.value,m=mode==='Work'&&modelBox.value==='Auto'?'Carbon':modelBox.value
+  const next=mode+':'+m+(mode==='Chat'&&m!=='Auto'?':'+depth.value:'')
+  gemControls(host,true,next,onChange)
+  onChange(next)
+ }
+}
+function h3Controls(){
+ h3Bar.hidden=!r?.ids.includes(H3)||taskActive()
+ if(h3Bar.hidden)return
+ h3Bar.replaceChildren()
+ make(h3Bar,'','H3','strong')
+ for(const [key,label,options] of [
+  ['shape','视频画幅',[['wide','横屏'],['tall','竖屏'],['square','正方形']]],
+  ['mode','视频生成模式',[['normal','标准 · 约 4.5 秒'],['quick','快速测试 · 约 1 秒']]]]){
+  const pick=make(h3Bar,'','','select')
+  pick.setAttribute('aria-label',label)
+  for(const [value,title] of options)pick.add(new Option(title,value))
+  pick.value=r.h3?.[key]||options[0][0];pick.disabled=busy()
+  pick.onchange=()=>{r.h3={...r.h3,[key]:pick.value};save()}
+ }
+ make(h3Bar,'',r.ids.length>1?'@H3 生成视频，普通消息仅发给其他成员':'输入提示词生成视频','small')
+}
+async function h3Call(op,data={}){
+ let res
+ try{res=await fetch('http://127.0.0.1:18908/h3',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...data,op}),signal:AbortSignal.timeout(60000)})}
+ catch{throw Error('H3 服务未响应，请检查本机 18908 端口。')}
+ if(!res.ok)throw Error((await res.json()).error||'本机视频服务异常')
+ return op==='video'?res.blob():res.json()
+}
+const h3Wait=ms=>new Promise(resolve=>setTimeout(resolve,ms))
+async function submitH3(room,run,text){
+ try{
+  progress(room,run,'正在连接本机 H3…')
+  const service=await api('h3',{op:'status'})
+  if(service.error)throw Error(service.error)
+
+  for(let i=0;!(await h3Call('ready')).ready;i++){
+   if(run.stopping)return
+   if(i>=35)throw Error('H3 尚未就绪，请检查 ComfyUI。')
+   await h3Wait(2500)
+  }
+  if(run.stopping)return
+  const {shape='wide',mode='normal'}=room.h3||{}
+  const job=await h3Call('generate',{text,shape,mode})
+  await appendTo(room,H3,'已提交本地视频任务',false,{video:job})
+ }catch(e){await appendTo(room,H3,e.message,true)}
+}
+const h3URLs=new Set()
+function clearH3Videos(){for(const url of h3URLs)URL.revokeObjectURL(url);h3URLs.clear()}
+function h3Message(body,bubble,m){
+ const job={id:m.video.id,key:m.video.key}
+ const area=make(body,'')
+ async function load(){
+  area.replaceChildren()
   try{
-   const res=await api('h3',{op:'generate',prompt:prompt.value})
-   if(res.error){status.textContent=res.error;return}
-   output.replaceChildren()
-   const v=make(output,'','','video')
-   v.controls=true;v.style.width='100%';v.src=res.url
-   v.onloadedmetadata=()=>status.textContent='视频已就绪'
-   v.onerror=()=>status.textContent='无法播放，请检查本地文件或视频服务'
-   external(output,'在新窗口打开 MP4',res.url)
-  }catch{status.textContent='视频请求失败，请检查服务'}
-  finally{go.disabled=retry.disabled=false}
- },'st-primary')
- check()
+   await api('h3',{op:'status'})
+   let missing=0
+   while(area.isConnected){
+    const info=await h3Call('status',job)
+    if(!area.isConnected)return
+    if(info.state==='done'){
+     const blob=await h3Call('video',job)
+     if(!area.isConnected)return
+     const url=URL.createObjectURL(blob);h3URLs.add(url)
+     const v=make(area,'','','video');v.controls=true;v.src=url
+     v.style.cssText='display:block;width:min(420px,55vw);max-height:40vh;border-radius:10px;margin:8px 0;background:#111'
+     const a=make(area,'','另存视频','a');a.href=url;a.download=info.name
+     bubble.textContent='视频已生成'
+     if(!m.finished){m.finished=true;m.text=bubble.textContent;sidebar();save();bottom()}
+     return
+    }
+    if(info.state==='error')throw Error('生成失败，请检查 ComfyUI 队列。')
+    if(info.state==='missing'&&++missing>=3)throw Error('未找到任务，请检查本机生成记录。')
+    bubble.textContent=info.state==='pending'?'视频排队中…':'正在生成视频…'
+    await h3Wait(3000)
+   }
+  }catch(e){bubble.textContent=e.message;button(area,'重新查询',load,'chip')}
+ }
+ if(m.finished)button(area,'播放视频',load,'chip')
+ else load()
+}
+
+function h3Page(){
+ let room=rooms.find(a=>a.ids.length===1&&a.ids[0]===H3)
+ if(!room){room={title:names[H3],ids:[H3],log:[]};rooms.unshift(room);save()}
+ jump(room)
 }

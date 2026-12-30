@@ -8,7 +8,16 @@ try {
     & $python -m PyInstaller --log-level WARN --noconfirm --noupx --windowed --name Hexian --icon hexian.ico server.py
     if ($LASTEXITCODE) {throw 'PyInstaller failed'}
     $app=(Resolve-Path dist\Hexian).Path
-    Copy-Item index.html,catalog.json,hexian.ico,webbridge.cjs,ClawChat-LICENSE.txt,README.md $app
+    Copy-Item ollama-snapshot.json,web_login.cjs,chatgpt_web.cjs,gemini_web.cjs,index.html,catalog.json,hexian.ico,webbridge.cjs,ClawChat-LICENSE.txt,README.md $app
+    Copy-Item H3-workflow "$app\H3-workflow" -Recurse
+    New-Item -ItemType Directory "$app\bin" | Out-Null
+    if ((Get-AuthenticodeSignature tools-local\node.exe).Status -ne 'Valid') {throw 'Missing signed Node.js runtime in tools-local'}
+    Copy-Item tools-local\node.exe,tools-local\Node-LICENSE.txt "$app\bin"
+    $licenses=New-Item -ItemType Directory "$app\licenses" -Force
+    Get-ChildItem .venv\Lib\site-packages -Directory -Filter '*.dist-info' | Where-Object { $_.Name -match '^(requests|certifi|urllib3|charset_normalizer|idna|lxml|psutil)-' } | ForEach-Object {
+        $dest=New-Item -ItemType Directory (Join-Path $licenses.FullName $_.BaseName) -Force
+        Get-ChildItem $_.FullName -Recurse -File | Where-Object { $_.Name -match 'LICENSE|COPYING|NOTICE|COPYRIGHT' } | Copy-Item -Destination $dest.FullName
+    }
     Copy-Item role-source\LICENSE "$app\Roles-LICENSE.txt"
     $base=& $python -c 'import sys; print(sys.base_prefix)'
     Copy-Item "$base\LICENSE.txt" "$app\Python-LICENSE.txt"
@@ -21,6 +30,6 @@ try {
     $manifest | Set-Content build\uninstall-files.nsh -Encoding UTF8
     & $MakeNSIS /V2 packaging\setup.nsi
     if ($LASTEXITCODE) {throw 'NSIS failed'}
-    $file=Get-Item release\Hexian-Setup-0.3.0-Windows-x64.exe
+    $file=Get-Item release\Hexian-Setup-0.4.0-Windows-x64.exe
     (Get-FileHash $file.FullName -Algorithm SHA256).Hash.ToLower()+'  '+$file.Name | Set-Content release\SHA256SUMS.txt -Encoding ascii
 } finally { Pop-Location }
