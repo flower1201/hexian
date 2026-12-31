@@ -25,6 +25,9 @@ function sidebar(){
   const badge=make(line,'run-badge',job.status?.includes('等待审批')?'待审批':job.stopping?'停止中':job.states?'执行中':'回复中','span')
   badge.title=job.status||''
  }
+ li.tabIndex=0;li.setAttribute('role','button')
+ if(a===r)li.setAttribute('aria-current','true')
+ li.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();li.click()}}
  li.onclick=()=>openRoom(a)
  }tabState()}
 function openRoom(a){
@@ -42,7 +45,15 @@ function openRoom(a){
 function mentions(){return r.ids.filter(i=>input.value.toLowerCase().match(/@[a-z0-9.-]+/g)?.includes('@'+short[i].toLowerCase()))}
 function resize(){taskLabel();syncSelected();input.style.height='auto';input.style.height=Math.min(160,input.scrollHeight)+'px';send.disabled=!busy()&&!input.value.trim()
  for(let c of $('group-tools').children)c.classList.toggle('picked',input.value.split(/\s+/).includes(c.title))}
-function draw(){clearH3Videos();refreshTask();drawWebOptions();
+let renderedRoom
+function readingPosition(){
+ const scroller=$('scroller')
+ return scroller.scrollHeight-scroller.scrollTop-scroller.clientHeight>96?scroller.scrollTop:null
+}
+function draw(){
+ const position=renderedRoom===r?readingPosition():null
+ renderedRoom=r
+ clearH3Videos();refreshTask();drawWebOptions();
  sidebar();$('room-name').textContent=r.title+(innerWidth<=600&&r.ids.some(i=>i!==H3&&!isLocal(i))?' · 含云端':'');$('room-count').textContent=' ('+r.ids.length+')'
  $('room-from').textContent=!r.ids.length?'请先添加群成员或下载 Ollama 模型':r.ids.some(i=>i!==H3&&!isLocal(i))?'含云端成员 · 发言时共享最近聊天记录':r.ids.includes(H3)?'本地视频 · MiniMax H3':'本地 · Ollama'
  $('room-icon').replaceChildren();stack($('room-icon'),r)
@@ -75,7 +86,11 @@ function draw(){clearH3Videos();refreshTask();drawWebOptions();
  make(make(body,'msg-foot'),'msg-ago',m.time,'span')
  }
  $('live').replaceChildren();let status=make($('live'),'notice','','div');status.id='status'
- if(!r.log.length)make(status,'',r.ids.length>5?r.ids.length+' 位模型已加入，点击「群成员」查看全部':r.ids.map(i=>short[i]).join('、')+' 加入了聊天','span')
+ if(!r.log.length&&!r.ids.length){
+  make(status,'','先选择群成员，开始第一次讨论')
+  button(status,'添加模型',()=>edit(false),'hx-add')
+ }
+ else if(!r.log.length)make(status,'',r.ids.length>5?r.ids.length+' 位模型已加入，点击「群成员」查看全部':r.ids.map(i=>short[i]).join('、')+' 加入了聊天','span')
  const run=runs.get(r)
  if(run){
   status.textContent=run.status
@@ -83,11 +98,15 @@ function draw(){clearH3Videos();refreshTask();drawWebOptions();
  }
  send.classList.toggle('stopping',busy());send.title=run?.states?'停止当前任务':busy()?(run.relay?'当前成员完成后停止':'停止接收本轮回复'):'发送（Enter）'
  for(let id of ['btn-settings','default-target'])$(id).disabled=busy()
- resize();bottom()
+ resize()
+ if(position===null)bottom()
+ else $('scroller').scrollTop=position
 }
-function bottom(){$('scroller').scrollTop=$('scroller').scrollHeight}
+let atEnd=true
+function bottom(){atEnd=true;$('scroller').scrollTop=$('scroller').scrollHeight}
+new ResizeObserver(()=>{if(r&&atEnd&&$('scroller').clientHeight)bottom()}).observe($('scroller'))
 $('btn-to-bottom').onclick=bottom
-$('scroller').onscroll=()=>{let s=$('scroller');$('btn-to-bottom').classList.toggle('show',s.scrollHeight-s.scrollTop-s.clientHeight>120)}
+$('scroller').onscroll=()=>{let s=$('scroller');atEnd=readingPosition()===null;$('btn-to-bottom').classList.toggle('show',s.scrollHeight-s.scrollTop-s.clientHeight>120)}
 $('btn-back').onclick=()=>root.classList.remove('mobile-chat')
 $('search').oninput=sidebar
 $('btn-app-settings').onclick=()=>{$('prefs').showModal();accountList()}
@@ -167,10 +186,11 @@ function repaint(room){
 function progress(room,run,text){
  if(run.status===text)return
  run.status=text
- if(room===r){$('status').textContent=text;bottom()}
+ if(room===r){const follow=readingPosition()===null;$('status').textContent=text;if(follow)bottom()}
  else sidebar()
 }
 function appendTo(room,i,text,err=false,extra={}){
+ if(i===10&&r===room&&!err)renderedRoom=null
  room.log.push({i,text,err,...extra,time:new Date().toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'})})
  repaint(room)
  return save()
@@ -246,6 +266,7 @@ send.onclick=async()=>{
    if(run.stopping)break
    progress(room,run,names[i]+' 正在思考…')
    const a=await api('ask',{i,h:historyForModel(room),web:room.webChoices}).catch(()=>({error:'本地服务连接失败'}))
+   if(run.stopping)break
    await appendTo(room,i,a.text||a.error,!!a.error)
   }
  }catch(e){
@@ -346,7 +367,7 @@ function renderBook(){
  }
  let letter=''
  for(let item of items){
- if(abc){let initial=names[item][0].toUpperCase();if(letter!==initial){letter=initial;make(entries,'letter',letter)}}
+ if(abc){let initial=names[item]?.[0]?.toUpperCase()||'#';if(letter!==initial){letter=initial;make(entries,'letter',letter)}}
  row(entries,item)
  }
  }
@@ -697,7 +718,7 @@ function refreshTask(){
  if(document.activeElement!==pathField)pathField.value=r?.taskFolder||''
  taskHint.textContent=rights[access.value][1]+' 本对话记住此权限，具体操作仍需审批。'
  taskNote.classList.toggle('warn',access.value==='danger-full-access')
- input.placeholder=on?'@群成员，输入任务…':''
+ input.placeholder=on?'@群成员，输入任务…':'输入消息，按 @ 选择成员'
  if(on&&busy())send.title='停止当前任务'
 }
 access.onchange=async()=>{
@@ -758,7 +779,7 @@ function updateTask(room,run,member,state){
 }
 function taskMembers(){
  const tokens=input.value.match(/@[a-z0-9.-]+|@所有人/ig)||[]
- if(tokens.includes('@所有人'))return [...r.ids]
+ if(tokens.includes('@所有人'))return r.ids.filter(i=>i!==H3||r.ids.length===1)
  const ids=[]
  for(const t of tokens){
    const id=r.ids.find(i=>('@'+short[i]).toLowerCase()===t.toLowerCase())
@@ -887,32 +908,65 @@ side('team','角色与团队',rolePage)
 side('parachute','openSkydive',skyPage,'st-sky')
 side('logout','退出本地账号',async()=>{if(runs.size)return alert('还有对话正在运行，请先结束任务或回复');await api('logout',{});location.reload()})
 async function gate(){
- const login=make(document.body,'st-login','','section'),form=make(login,'','','form')
- make(form,'st-logo','合弦　/　多模型工作台')
+ const login=make(document.body,'st-login','','section')
+ const card=make(login,'hx-gate'),art=make(card,'hx-art'),form=make(card,'','','form')
+ make(art,'st-logo','合弦  Hexian')
+ const wave=Array.from({length:48},(_,i)=>{
+  const t=i/47
+  return '<path stroke="'+(i<25?'#59f1c0':'#59c9f9')+'" stroke-opacity="'+(.21+.52*Math.sin(t*Math.PI))+'" d="M-30 '+(180+94*t)+' C110 '+(177-145*t)+' 142 '+(365-220*t)+' 244 '+(182+12*t)+' S355 '+(15+346*t)+' 510 '+(147-56*t)+'"/>'
+ }).join('')
+ art.insertAdjacentHTML('beforeend','<svg aria-hidden="true" viewBox="0 0 460 360" preserveAspectRatio="none" fill="none" stroke-width=".9">'+wave+'</svg>')
+ const caption=make(art,'','','p')
+ make(caption,'','MULTI-MODEL WORKSPACE','small');caption.append('多模型协作工作台')
+ if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+  const intro=make(document.body,'hx-start');intro.setAttribute('aria-hidden','true')
+  make(intro,'st-logo','合弦  Hexian')
+  const pulse=make(intro,'hx-pulse')
+  for(let i=0;i<7;i++)make(pulse,'','','i').style.setProperty('--i',i)
+  intro.onanimationend=e=>{if(e.target===intro)intro.remove()}
+  setTimeout(()=>intro.remove(),1200)
+ }
  const title=make(form,'','登录','h1'),info=make(form,'st-note','检查本地账号…')
  let user=field(form,'账号'),password=field(form,'密码','input','至少 8 位'),again=field(form,'确认密码')
  user.autocomplete='username';password.type=again.type='password';password.autocomplete='current-password';again.autocomplete='new-password'
  let go=make(form,'st-primary','登录','button');go.disabled=true
- const state=await api('signin',{op:'status'})
+ info.setAttribute('role','status')
+ form.onsubmit=e=>e.preventDefault()
+ let state
+ try{state=await api('signin',{op:'status'})}
+ catch{
+  info.classList.add('error');info.textContent='本地服务暂时不可用，请检查服务后重试。'
+  go.disabled=false;go.textContent='重新连接';go.onclick=()=>location.reload();return
+ }
  again.parentElement.hidden=!state.new
  if(state.new){title.textContent='创建本地账号';password.autocomplete='new-password';go.textContent='创建并进入'}
- info.textContent=state.new?'首次使用，请设置此电脑上的账号和密码。原有群聊会保留。':'登录后继续使用本机的聊天和模型。'
+ info.textContent=state.new?'请设置本机账号和密码，原有群聊会保留。':'登录后继续使用本机的聊天和模型。'
+ user.required=password.required=true;again.required=state.new
  user.focus();go.disabled=false
  form.onsubmit=async e=>{
  e.preventDefault()
+ if(go.disabled)return
+ info.classList.add('error')
  if(state.new&&password.value!==again.value){info.textContent='两次密码不一致';return}
  go.disabled=true
  try{
  let res=await api('signin',{op:state.new?'create':'login',user:user.value,password:password.value})
  if(!res.token){info.textContent=res.error;return}
  sessionKey=res.token;password.value=again.value=''
+ info.classList.remove('error');info.textContent='正在载入会话和模型…'
+ if(state.new){
+  state.new=false;again.required=false;again.parentElement.hidden=true
+  title.textContent='登录';go.textContent='登录';password.autocomplete='current-password'
+ }
  let [web,services,roles,history,local]=await Promise.all([api('web',{op:'list'}),api('providers',{op:'list'}),api('roles',{}),api('rooms'),api('ollama',{op:'list'})])
  setLocal(local);loadConnectionState(web);installProviders(services.items);registerRoles(roles.roles);rooms=history.length?history:[fresh()]
  openRoom(rooms[0]);login.remove();$('app').hidden=false;root.classList.remove('locked')
+ $('app').classList.add('hx-enter')
+ requestAnimationFrame(bottom)
  if(!localStorage.getItem('hexian.ollama.welcome')&&!location.hash)libraryPage()
  else watchOllama()
  if(['#contacts','#api'].includes(location.hash))showDirectory();if(location.hash==='#api')providersPage()
- }catch(e){info.textContent=e.message}finally{go.disabled=false}
+ }catch(e){info.classList.add('error');info.textContent='加载失败，请重新登录。'+e.message}finally{go.disabled=false}
  }
 }
 gate()

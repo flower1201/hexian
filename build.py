@@ -68,6 +68,7 @@ s=s.replace('</style></head>', '''.st-logo{display:flex;align-items:center;gap:1
 .wx-rail .wx-face{transition:transform .16s ease}
 .wx-rail .wx-face:hover{transform:translateY(-1px)}
 </style></head>''')
+s=s.replace('</style></head>',Path('finish.css').read_text(encoding='utf8')+'</style></head>')
 Path('index.html').write_text(s,encoding='utf8')
 
 
