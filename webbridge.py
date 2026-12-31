@@ -25,7 +25,7 @@ def invoke(n,action,payload,timeout):
             cmd=[node,root/'web_login.cjs',profile,str(n+1)]
         elif action in ('probe','ask'):
             cmd=[node,root/('gemini_web.cjs' if n==6 else 'chatgpt_web.cjs'),profile]
-            timeout=315 if action=='ask' else 85
+            timeout=315 if action=='ask' else (120 if n==7 else 85)
             if action=='probe':payload={'op':'check'}
             else:
                 choice=payload.get('choice',{})
@@ -55,8 +55,8 @@ def sync(n,action):
                 try:
                     result=invoke(n,'probe',{},75)
                     break
-                except ValueError:
-                    if attempt:raise
+                except ValueError as exc:
+                    if attempt or (n==7 and any(t in str(exc) for t in ('403','验证','未登录','窗口已关闭'))):raise
                     time.sleep(1)
             with guard:
                 opts=options()
@@ -118,7 +118,7 @@ def ask(i,h,role,agent=False,selection=None):
         if n>=6 and not agent and not role and len(h)==1:msg=h[0][1]
         try:return invoke(n,'ask',{'msg':msg,'choice':choice},245)['text']
         except ValueError as e:
-            if n>=6 and ('403' in str(e) or '未确认网页登录' in str(e)):
+            if n>=6 and ('403' in str(e) or '未确认网页登录' in str(e) or (n==7 and any(t in str(e) for t in ('未登录','人工验证','未确认 ChatGPT')))):
                 with guard:
                     save(store,[idx for idx in enabled() if idx!=n])
                     status[n]={'note':str(e)}

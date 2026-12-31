@@ -10,6 +10,12 @@ cp.spawn=(exe,args,opts)=>{
  launches.push({exe,args,opts,child})
  return child
 }
+let release
+cp.execFile=(exe,args,options,cb)=>{
+ assert.equal(path.basename(exe),'powershell.exe')
+ assert.ok(options.env.HEXIAN_LOGIN_DIR.startsWith(tmp))
+ release=cb
+}
 const login=require('../web_login.cjs')
 ;(async()=>{
  try{
@@ -23,6 +29,9 @@ const login=require('../web_login.cjs')
    assert.deepEqual(args,['--user-data-dir='+dir,'--no-first-run','--disable-background-mode','--new-window','https://'+site])
    assert.equal(done,false)
    child.emit('exit',0)
+   await new Promise(resolve=>setImmediate(resolve))
+   assert.equal(done,false)
+   release(null)
    await result
    assert.equal(done,true)
   }

@@ -1,7 +1,13 @@
 'use strict'
 const fs=require('node:fs'),path=require('node:path')
 const {chromium}=require('playwright-core')
-const editor='#prompt-textarea:visible'
+const editor='#prompt-textarea:visible,main form textarea:visible,form[data-type="unified-composer"] textarea:visible'
+const fieldValue=field=>field.evaluate(el=>el.tagName==='TEXTAREA'?el.value:el.innerText)
+async function loginVisible(p){
+ const name=/^(log in|sign in|sign up|登录|注册|登入|註冊)$/i
+ return !!await p.locator('[data-testid="login-button"]:visible,[data-testid="signup-button"]:visible').count()||
+  await p.getByRole('button',{name}).first().isVisible()||await p.getByRole('link',{name}).first().isVisible()
+}
 const picker='button[data-testid="model-switcher-dropdown-button"]:visible,button[aria-label*="Model selector" i]:visible,button[aria-label*="模型选择"]:visible'
 const submit='button[data-testid="send-button"]:visible,button[aria-label="Send prompt"]:visible,button[aria-label="发送提示"]:visible'
 const stop='button[data-testid="stop-button"]:visible,button[aria-label*="Stop streaming" i]:visible,button[aria-label*="停止生成"]:visible'
@@ -13,21 +19,30 @@ function check(p){
 async function signedIn(p){
  check(p)
  return await p.locator(editor).first().isVisible()&&
-  !await p.locator('[data-testid="login-button"]:visible,[data-testid="signup-button"]:visible').count()&&
+  !await loginVisible(p)&&
   !!await p.locator('[data-testid="accounts-profile-button"]:visible,[data-testid="profile-button"]:visible,button[aria-label*="profile menu" i]:visible,[data-testid="accounts-profile-button-desktop"]:visible').count()
 }
-async function ready(p){
+async function ready(p,{status=200,timeout=25000}={}){
  const field=p.locator(editor).first()
- for(let i=0;i<50;i++){
+ const deadline=Date.now()+timeout
+ let challenge=false,login=false
+ while(Date.now()<deadline){
+  if(p.isClosed())throw new Notice('GPT 窗口已关闭，未确认登录。请重新同步。')
   check(p)
-  if(await p.locator('[data-testid="login-button"]:visible,[data-testid="signup-button"]:visible').count())
-   throw new Notice('请在合弦的 GPT网 窗口登录 ChatGPT，登录后将自动配置。')
-  if(await p.locator('iframe[src*="challenges.cloudflare.com"]:visible,#challenge-running:visible').count())
-   throw new Notice('ChatGPT 需要在登录窗口完成人机验证。')
-  if(await signedIn(p))return field
-  await p.waitForTimeout(500)
+  try{
+   challenge=!!await p.locator('iframe[src*="challenges.cloudflare.com"]:visible,#challenge-running:visible,#challenge-stage:visible').count()
+   login=await loginVisible(p)
+   if(!challenge&&!login&&await signedIn(p))return field
+   if(login&&!challenge&&Date.now()>deadline-timeout+3500)
+    throw new Notice('未登录 ChatGPT，请点「独立登录」，进入聊天页后关闭专用窗口。')
+  }catch(e){
+   if(e instanceof Notice||!/navigation|context was destroyed|frame was detached/i.test(e.message))throw e
+  }
+  await p.waitForTimeout(400)
  }
- throw new Notice('未确认 ChatGPT 登录状态，请打开专用登录窗口检查。')
+ if(challenge)throw new Notice('ChatGPT 仍需人工验证。请点「重新同步」，在弹出的 Edge 窗口完成验证。')
+ if(status===403)throw new Notice('ChatGPT 拒绝访问（HTTP 403）。请在独立登录窗口检查网站提示及网络，或改用 CLI / API。')
+ throw new Notice('未确认 ChatGPT 登录状态，请打开独立登录窗口检查。')
 }
 const modelName=/^(?:GPT[- ]?[0-9][\w. -]*|o[134][\w. -]*|Auto|Instant|Thinking|Pro|Fast|自动|即时|思考|推理|快速|专业)(?:\s|$)/i
 async function menu(p,choice){
@@ -67,9 +82,9 @@ async function send(p,message,setting){
  const field=await ready(p)
  check(p)
  const users=p.locator('main [data-message-author-role="user"]:visible')
- if(await users.count()||normalize(await field.innerText()))throw new Notice('ChatGPT 不是空白新对话，已取消发送。')
+ if(await users.count()||normalize(await fieldValue(field)))throw new Notice('ChatGPT 不是空白新对话，已取消发送。')
  await field.fill(message)
- if(normalize(await field.innerText())!==normalize(message))throw new Notice('输入不完整，未发送。')
+ if(normalize(await fieldValue(field))!==normalize(message))throw new Notice('输入不完整，未发送。')
  check(p)
  await p.locator(submit).first().click({timeout:8000})
  let previous='',steady=0,changes=0,route=''
@@ -104,16 +119,13 @@ async function main(){
  const req=JSON.parse(fs.readFileSync(0,'utf8'))
  const dir=path.resolve(process.argv[2])
  if(!fs.existsSync(path.join(dir,'Default')))throw new Notice('请先登录 ChatGPT 网页。')
- const ctx=await chromium.launchPersistentContext(dir,{channel:'msedge',headless:true,viewport:{width:1280,height:900},timeout:20000,args:['--disable-background-mode']})
+ const ctx=await chromium.launchPersistentContext(dir,{channel:'msedge',headless:false,viewport:null,timeout:20000,args:['--disable-background-mode']})
  try{
-  const p=await ctx.newPage()
+  const started=Date.now()
+  const p=ctx.pages()[0]||await ctx.newPage()
   p.setDefaultTimeout(6500)
   const page=await p.goto('https://chatgpt.com/',{waitUntil:'domcontentloaded',timeout:35000})
-  if(page?.status()===403){
-   await p.waitForTimeout(4500)
-   if(!await signedIn(p))throw new Notice('ChatGPT 拒绝后台访问（HTTP 403），请在登录窗口检查是否需要验证。')
-  }
-  await ready(p)
+  await ready(p,{status:page?.status(),timeout:Math.max(3500,Math.min(40000,50000-(Date.now()-started)))})
   if(req.op==='check')return {ready:true,models:await menu(p).catch(()=>[])}
   if(req.op==='ask')return {text:await send(p,req.message,req.setting)}
   throw new Notice('不支持的操作。')
@@ -121,6 +133,6 @@ async function main(){
 }
 module.exports={send,menu,ready,signedIn}
 if(require.main===module)main().then(v=>process.stdout.write(JSON.stringify(v))).catch(e=>{
- const error=e instanceof Notice?e.message:/net::|goto/i.test(e.message)?'ChatGPT 网络连接失败，请检查代理。':'无法操作 ChatGPT 网页，请关闭专用登录窗口，检查登录状态或页面变化。'
+ const error=e instanceof Notice?e.message:/has been closed|Target closed/i.test(e.message)?'GPT 同步或回复窗口已关闭。请检查网页状态，避免重复发送。':/net::|goto/i.test(e.message)?'ChatGPT 网络连接失败，请检查代理。':'无法操作 ChatGPT 网页，请关闭专用登录窗口，检查登录状态或页面变化。'
  process.stdout.write(JSON.stringify({error}))
 })

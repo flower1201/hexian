@@ -63,19 +63,19 @@ function webAccount(n,shortcut=false,initial=''){
  const id=n+800
  if(shortcut&&webIds.includes(id))return directWeb(n)
  const oldRoom=r
- const p=workspace(webName(n)+' 网页账号','请在普通 Edge 专用窗口中手动登录。看到聊天页面后，请关闭该专用窗口，合弦会自动检查连接。')
+ const p=workspace(webName(n)+' 网页账号','请在普通 Edge 专用窗口中手动登录。看到聊天页面后，请关闭该专用窗口，合弦会自动检查连接。'+(n===7?'同步和回答时会打开 GPT 窗口。如需验证，请在窗口中操作，完成检查前不要关窗。':''))
  const note=make(p,'hx-status')
  const buttons=make(p,'hx-line')
  const info=make(p,'st-note')
  function paint(){
   const state=webStatus[n]||{},on=webIds.includes(id)
-  note.textContent=state.note||(on?'已连接':'未连接')
+  note.textContent=state.busy&&n===7&&/正在检查|正在同步/.test(state.note)?'正在检查 GPT，请在 Edge 中完成网站验证，等待窗口自动关闭。':on?'已连接':state.note||'未连接'
   buttons.replaceChildren()
   if(on&&!dlg.open)button(buttons,'进入聊天',()=>directWeb(n))
   for(const [op,label] of [[on?'switch':'login',on?'换号':'浏览器登录'],['manual','独立登录'],['sync','重新同步'],...(on?[['disable','停用']]:[])]){
    button(buttons,label,()=>act(op)).disabled=!!state.busy
   }
-  info.textContent=on?('可用模型 · '+(webConfig[n]?.model?.join('、')||'网页默认')):'未通过后台检查时不会发送群聊内容。遇到 403 请在独立窗口检查网站提示。'
+  info.textContent=on?('可用模型 · '+(webConfig[n]?.model?.join('、')||'网页默认')):'通过连接检查后才会发送群聊内容。遇到 403 请在独立窗口查看网站提示，也可改用 CLI 或 API。'
  }
  async function act(op){
   clearTimeout(webTimers.get(n))
