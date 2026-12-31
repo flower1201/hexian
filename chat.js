@@ -963,6 +963,7 @@ async function gate(){
  openRoom(rooms[0]);login.remove();$('app').hidden=false;root.classList.remove('locked')
  $('app').classList.add('hx-enter')
  requestAnimationFrame(bottom)
+ updateLoginReady()
  if(!localStorage.getItem('hexian.ollama.welcome')&&!location.hash)libraryPage()
  else watchOllama()
  if(['#contacts','#api'].includes(location.hash))showDirectory();if(location.hash==='#api')providersPage()

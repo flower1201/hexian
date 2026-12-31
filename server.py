@@ -10,7 +10,7 @@ url='http://'+host
 models=['deepseek-r1:14b','qwen2.5:7b-instruct','qwen2.5:3b-instruct','muse-ember-1.1-free','flint-v1.1-free','hy4-flash-free','iceman-free','nemotron-3.5-super-vl-free','mimo-v2.6-flash-free','big-pickle']
 lock=threading.Lock()
 db=data/'rooms.json'
-import h3,local_models,accounts,providers,studio,webbridge,member_tasks
+import updates,h3,local_models,accounts,providers,studio,webbridge,member_tasks
 models.extend(['我','GPT','Gemini'])
 catalog={i:v for i,v in enumerate(json.loads(Path('catalog.json').read_bytes()),13)}
 models.extend(v['label'] for v in catalog.values())
@@ -79,6 +79,21 @@ class Handler(BaseHTTPRequestHandler):
         if not 0<n<16000000:return self.send_error(413)
         d=json.loads(self.rfile.read(n))
         token=self.headers.get('X-Session')
+        if self.path=='/updates':
+            op=d.get('op')
+            if op=='status':return self.reply(updates.snapshot())
+            if op=='check':return self.reply(updates.check())
+            if not studio.session(token):return self.reply({},401)
+            if op=='install':return self.reply(updates.start(d.get('version')))
+            return self.reply({},400)
+        with updates.guard:
+            if updates.state['phase'] in updates.busy_phases:
+                return self.reply({'error':'合弦更新中，请稍后再试'},503)
+            updates.active+=1
+        try:return self.perform(d,token)
+        finally:
+            with updates.guard:updates.active-=1
+    def perform(self,d,token):
         if self.path=='/signin':return self.reply(studio.signin(d))
         if not studio.session(token):return self.reply({},401)
         if self.path=='/logout':

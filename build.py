@@ -53,7 +53,7 @@ for name in ('personas','skills'):
 s+='const variants='+Path('catalog.json').read_text(encoding='utf8')+';\n'
 s+=Path('web_accounts.js').read_text(encoding='utf8')+'\n'
 s+=Path('connections.js').read_text(encoding='utf8')+'\n'
-s+=Path('chat.js').read_text(encoding='utf-8-sig')+'\n</script></body></html>'
+s+=Path('chat.js').read_text(encoding='utf-8-sig')+'\n'+Path('updates.js').read_text(encoding='utf8')+'\n</script></body></html>'
 s=s.replace('</style></head>',Path('roster.css').read_text(encoding='utf-8-sig')+'</style></head>')
 s=s.replace('</style></head>',Path('wechat.css').read_text(encoding='utf-8-sig')+'</style></head>').replace('<title>ClawChat</title>','<title>合弦</title>')
 s=s.replace('</style></head>',Path('contacts.css').read_text(encoding='utf-8-sig')+'</style></head>')

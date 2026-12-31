@@ -3,7 +3,7 @@
   <h1>合弦 · Hexian</h1>
   <p><strong>把本地和云端模型拉进同一个群，一起讨论，再 @ 一位成员动手改文件。</strong></p>
   <p>
-    <a href="https://github.com/flower1201/hexian/releases/download/v0.5.1/Hexian-Setup-0.5.1-Windows-x64.exe"><strong>下载 v0.5.1 · Windows x64</strong></a>　·　
+    <a href="https://github.com/flower1201/hexian/releases/download/v0.6.0/Hexian-Setup-0.6.0-Windows-x64.exe"><strong>下载 v0.6.0 · Windows x64</strong></a>　·　
     <a href="#快速上手">快速上手</a>　·　
     <a href="#功能模块">功能模块</a>　·　
     <a href="docs/guide.md">使用指南</a>　·　
@@ -20,13 +20,21 @@
 
 > 本页截图来自合弦实际界面。对话、任务审批和硬件参数使用演示数据。可用模型取决于本机安装情况和服务商账号权限。
 
-## v0.5.1 更新
+## v0.6.0 · 启动时检查更新
+
+**从 v0.5.1 或更早版本升级**　请先结束任务，下载上方的 Windows 安装包，使用原 Windows 账号覆盖安装一次。安装版继续读取原有聊天记录和模型配置。
+
+**从 v0.6.0 起**　每次打开安装版，合弦都会在后台检查 GitHub Releases。发现新版后，登录会看到「一键更新」和「稍后」。也可点击左上角合弦图标，在设置中手动检查。更新前会校验安装包并备份本机数据，安装后会自动重启服务并刷新窗口，请重新登录。
+
+[自动更新与数据备份](docs/guide.md#自动更新与数据备份)
+
+## 功能亮点
 
 - **从群聊到任务**　切到 Task，勾选「带入群聊」，再 @ 一位或多位成员。每位成员通过独立的 OpenCode 会话执行，完成后可把摘要带回群聊评审。
 - **界面与启动动画**　新版保留三栏布局，支持深浅主题。系统开启减少动态效果时会跳过启动动画。上翻查看历史消息时，新回复会保留你的阅读位置。
 - **网页模型选择**　新建群聊时可以直接选择 GPT 和 Gemini 的网页模型。若刚完成登录，先关闭专用登录窗口，再点「重新同步」。
 
-[查看完整发布说明](https://github.com/flower1201/hexian/releases/tag/v0.5.1) · [启动动画预览](https://github.com/flower1201/hexian/releases/download/v0.5.1/Hexian-Startup.mp4) · [安装包校验值](https://github.com/flower1201/hexian/releases/download/v0.5.1/SHA256SUMS.txt)
+[查看完整发布说明](https://github.com/flower1201/hexian/releases/tag/v0.6.0) · [启动动画预览](https://github.com/flower1201/hexian/releases/download/v0.6.0/Hexian-Startup.mp4) · [安装包校验值](https://github.com/flower1201/hexian/releases/download/v0.6.0/SHA256SUMS.txt)
 
 <details>
 <summary><strong>查看登录界面</strong> · 使用本机账号进入工作台</summary>

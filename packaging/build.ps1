@@ -8,7 +8,7 @@ try {
     & $python -m PyInstaller --log-level WARN --noconfirm --noupx --windowed --name Hexian --icon hexian.ico server.py
     if ($LASTEXITCODE) {throw 'PyInstaller failed'}
     $app=(Resolve-Path dist\Hexian).Path
-    Copy-Item ollama-snapshot.json,web_login.cjs,chatgpt_web.cjs,gemini_web.cjs,index.html,catalog.json,hexian.ico,webbridge.cjs,ClawChat-LICENSE.txt,README.md $app
+    Copy-Item package.json,ollama-snapshot.json,web_login.cjs,chatgpt_web.cjs,gemini_web.cjs,index.html,catalog.json,hexian.ico,webbridge.cjs,ClawChat-LICENSE.txt,README.md $app
     Copy-Item H3-workflow "$app\H3-workflow" -Recurse
     New-Item -ItemType Directory "$app\bin" | Out-Null
     if ((Get-AuthenticodeSignature tools-local\node.exe).Status -ne 'Valid') {throw 'Missing signed Node.js runtime in tools-local'}
@@ -35,8 +35,10 @@ try {
         $action+' "$INSTDIR'+$item.FullName.Substring($app.Length).Replace('$','$$')+'"'
     }
     $manifest | Set-Content build\uninstall-files.nsh -Encoding UTF8
-    & $MakeNSIS /V2 packaging\setup.nsi
+    $version=(Get-Content package.json -Raw | ConvertFrom-Json).version
+    if ($version -notmatch '^\d+\.\d+\.\d+$') {throw 'Invalid release version'}
+    & $MakeNSIS /V2 "/DVERSION=$version" packaging\setup.nsi
     if ($LASTEXITCODE) {throw 'NSIS failed'}
-    $file=Get-Item release\Hexian-Setup-0.5.1-Windows-x64.exe
+    $file=Get-Item "release\Hexian-Setup-$version-Windows-x64.exe"
     (Get-FileHash $file.FullName -Algorithm SHA256).Hash.ToLower()+'  '+$file.Name | Set-Content release\SHA256SUMS.txt -Encoding ascii
 } finally { Pop-Location }
