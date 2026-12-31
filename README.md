@@ -3,7 +3,7 @@
   <h1>合弦 · Hexian</h1>
   <p><strong>把本地和云端模型拉进同一个群，一起讨论，再 @ 一位成员动手改文件。</strong></p>
   <p>
-    <a href="https://github.com/flower1201/hexian/releases/latest"><strong>下载 Windows x64 版</strong></a>　·　
+    <a href="https://github.com/flower1201/hexian/releases/download/v0.5.1/Hexian-Setup-0.5.1-Windows-x64.exe"><strong>下载 v0.5.1 · Windows x64</strong></a>　·　
     <a href="#快速上手">快速上手</a>　·　
     <a href="#功能模块">功能模块</a>　·　
     <a href="docs/guide.md">使用指南</a>　·　
@@ -19,6 +19,23 @@
 合弦是 Windows 上的多模型群聊工作台。比如计划一次周末骑行，你可以让几位成员同时考虑时间、风向和里程，再发一句「@Qwen7B 按 7 点出发，写一份集合通知」。从比较方案到整理结果，都在同一个对话里完成。
 
 > 本页截图来自合弦实际界面。对话、任务审批和硬件参数使用演示数据。可用模型取决于本机安装情况和服务商账号权限。
+
+## v0.5.1 更新
+
+- **从群聊到任务**　切到 Task，勾选「带入群聊」，再 @ 一位或多位成员。每位成员通过独立的 OpenCode 会话执行，完成后可把摘要带回群聊评审。
+- **界面与启动动画**　新版保留三栏布局，支持深浅主题。系统开启减少动态效果时会跳过启动动画。上翻查看历史消息时，新回复会保留你的阅读位置。
+- **网页模型选择**　新建群聊时可以直接选择 GPT 和 Gemini 的网页模型。若刚完成登录，先关闭专用登录窗口，再点「重新同步」。
+
+[查看完整发布说明](https://github.com/flower1201/hexian/releases/tag/v0.5.1) · [启动动画预览](https://github.com/flower1201/hexian/releases/download/v0.5.1/Hexian-Startup.mp4) · [安装包校验值](https://github.com/flower1201/hexian/releases/download/v0.5.1/SHA256SUMS.txt)
+
+<details>
+<summary><strong>查看登录界面</strong> · 使用本机账号进入工作台</summary>
+
+![合弦登录页面，左侧为青绿色声波图案，右侧为本机账号和密码输入框](docs/screenshots/signin.png)
+
+合弦本机账号用于访问这台电脑上的工作台。GPT、Gemini 等服务的账号需要在进入工作台后分别登录。
+
+</details>
 
 ## 快速上手
 
@@ -59,7 +76,7 @@
 
 ## 从讨论到执行
 
-新版 Task 默认使用 [OpenCode](https://github.com/anomalyco/opencode)（[MIT 许可](OpenCode-LICENSE.txt)）。每位被点名的成员独立执行。勾选「带入群聊」可以分享近期讨论，完成后点「带回群聊讨论」把结果放进草稿。详见 [引擎配置与兼容性](docs/guide.md#opencode-任务引擎)。
+Task 默认使用 [OpenCode](https://github.com/anomalyco/opencode)（[MIT 许可](OpenCode-LICENSE.txt)）。每位被点名的成员独立执行。勾选「带入群聊」可以分享近期讨论，完成后点「带回群聊讨论」把结果放进草稿。详见 [引擎配置与兼容性](docs/guide.md#opencode-任务引擎)。
 
 在 Chat 里讨论天气卡片的文案，确定标题后切到 **Task**，选择项目目录和「工作区可写」，发送「@GPT 只改标题，保留其他内容」。审批卡会列出目标文件和拟议改动，核对后点「允许一次」或「拒绝」。
 
